@@ -75,10 +75,12 @@ const centerMap = () => { const w = $('.mapwrap'); if (w && w.scrollWidth > w.cl
 let toastT;
 function toast(msg, bad) { const t = $('#toast'); if (!t) return; t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2600); if (bad) sfx('fail'); }
 
+// 정산·역사·결말 단계에서는 turnIdx가 이미 다음 해로 넘어가 있으므로 방금 마친 해를 보여 준다
+const shownIdx = () => Math.max(0, Math.min(order().length - 1, (['settle', 'history'].includes(st.step) || st.ended) ? st.turnIdx - 1 : st.turnIdx));
 function renderTop() {
   $('#topbar').hidden = false; $('#stats').hidden = false;
-  const o = order()[Math.min(st.turnIdx, order().length - 1)], ch = chapterOf(o.chapter);
-  $('#era').innerHTML = `<b>${esc(ch?.title || '')}</b> · ${esc(ch?.years || '')} · ${Math.min(st.turnIdx + 1, order().length)}/${order().length}턴`;
+  const o = order()[shownIdx()], ch = chapterOf(o.chapter);
+  $('#era').innerHTML = `<b>${esc(ch?.title || '')}</b> · ${esc(ch?.years || '')} · ${shownIdx() + 1}/${order().length}턴`;
   const prev = renderTop.prev || {};
   $('#stats').innerHTML = Object.entries(SC.stats).map(([k, s]) => {
     const v = st.stats[k], unb = k === 'treasury' || k === 'debt';
@@ -101,7 +103,7 @@ function showTitle() {
   main.innerHTML = `<section class="title-screen">
     <div class="title-art" style="${titleImg ? `background-image:url('${esc(titleImg)}')` : ''}">${titleImg ? '' : '<svg class="map title-map" aria-hidden="true"></svg>'}<div class="crest"><p>16~18세기 유럽 · 재정·군사 국가</p><h1>왕관의 무게</h1><p>강한 국가는 좋은 국가인가?</p></div></div>
     <div class="title-menu">
-      ${st && !st.ended ? `<button class="btn gold" data-go="continue">이어하기 (${Math.min(st.turnIdx + 1, order().length)}/${order().length}턴)</button>` : ''}
+      ${st ? `<button class="btn gold" data-go="continue">${st.ended && st.endingShown ? (st.chapterMode ? '단원 체험 결과 다시 보기' : '결말·보고서 다시 보기') : `이어하기 (${shownIdx() + 1}/${order().length}턴)`}</button>` : ''}
       <button class="btn" data-go="new">새 왕국 시작 (오프닝부터)</button>
       <button class="btn ghost" data-go="chapters">단원별 체험</button>
       <button class="btn ghost" data-go="opening">오프닝 다시 보기</button>
@@ -115,7 +117,7 @@ function showTitle() {
     const g = e.target.closest('[data-go]')?.dataset.go; if (!g) return;
     sfx('click');
     if (g === 'continue') resume();
-    if (g === 'new') { if (st && !st.ended && !confirm('진행 중인 왕국이 있습니다. 새로 시작할까요?')) return; st = E.newGame(SC); save(); playOpening(startTurn); }
+    if (g === 'new') { if (st && !confirm('진행 중인 왕국이 있습니다. 새로 시작할까요?')) return; st = E.newGame(SC); save(); playOpening(startTurn); }
     if (g === 'chapters') showChapters();
     if (g === 'opening') playOpening(showTitle);
     if (g === 'glossary') openGlossary();
@@ -131,10 +133,10 @@ function showChapters() {
   main.onclick = e => {
     if (e.target.closest('[data-back]')) return showTitle();
     const id = e.target.closest('[data-ch]')?.dataset.ch;
-    if (id) { st = E.newGame(SC, { chapterId: id }); save(); startTurn(); }
+    if (id) { if (st && !confirm('저장된 왕국 기록(결말·답안 포함)이 있습니다. 단원 체험을 시작하면 그 기록이 이 체험으로 바뀝니다. 계속할까요?')) return; st = E.newGame(SC, { chapterId: id }); save(); startTurn(); }
   };
 }
-function resume() { if (st.ended) return showEnding(); renderStep(); }
+function resume() { if (st.ended && (st.endingShown || !['settle', 'history'].includes(st.step))) return showEnding(); renderStep(); }
 
 // ---------- 턴 ----------
 function startTurn() {
@@ -333,7 +335,7 @@ function onPanelClick(e) {
   if (d.ship) act(() => E.assignShip(SC, st, d.ship, +d.d), null, +d.d > 0 ? 'sail' : 'click');
   if (d.do === 'ship') act(() => E.buildShip(SC, st), '새 배가 진수했다', 'hammer');
   if (d.do === 'bond') { const v = +$('#bond').value; if (!v) return toast('빌릴 금액을 정하세요', true); if (act(() => E.issueBonds(SC, st, v), `국채 ${v}만 냥 발행 — 이율 ${(E.interestRate(SC, st) * 100).toFixed(1)}%`, 'coins')) st.bondDraft = 0; }
-  if (d.reform) { const f = SC.reforms.find(x => x.id === d.reform); if (act(() => E.reform(SC, st, d.reform), null, 'fanfare')) { st.turnReforms.push(f.id); journal(`개혁 「${f.label}」`); unlockBanner(f); } }
+  if (d.reform) { const f = SC.reforms.find(x => x.id === d.reform); if (act(() => E.reform(SC, st, d.reform), null, 'fanfare')) { st.turnReforms.push(f.id); unlockBanner(f); } } // 개혁은 엔진이 연대기에 직접 남긴다
   if (d.dip) {
     if (st.diplo) return toast('외교는 한 해에 한 번', true);
     const before = st.stats.treasury; const notes = [];
@@ -510,7 +512,7 @@ function spark(arr) {
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#1E4E6D" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
 }
 function showEnding() {
-  renderTop(); st.ended = true; save();
+  st.ended = true; st.endingShown = true; renderTop(); save();
   if (st.chapterMode) return showChapterEnd();
   const end = E.pickEnding(SC, st), fq = SC.finalQuestion || { prompt: '강한 국가는 좋은 국가인가?', evidenceOptions: [] };
   const fin = st.final || { picks: [], text: '' };
@@ -530,7 +532,7 @@ function showEnding() {
     <div class="btnrow"><button class="btn gold" id="mk">경영 보고서 만들기</button><button class="btn ghost" id="again">새 왕국 시작</button><button class="btn ghost" id="home">처음 화면</button></div><div id="rep"></div></div></section>`;
   drawMap($('#map'), { sc: SC, st, AS }); centerMap();
   sfx(st.stats.stability < 35 ? 'crowd' : 'fanfare');
-  const keep = () => { st.final = { picks: [...main.querySelectorAll('[data-ev]:checked')].map(x => +x.dataset.ev), text: $('#judge').value }; save(); };
+  const keep = () => { st.final = { picks: [...main.querySelectorAll('[data-ev]:checked')].map(x => +x.dataset.ev), text: $('#judge').value }; save(); const r = $('#rep .report'); if (r) r.textContent = reportText(end); }; // 보고서를 만든 뒤 답안을 고쳐도 보고서·복사·저장이 최신 답안을 따른다
   main.oninput = keep; main.onclick = null;
   $('#mk').onclick = () => { keep(); showReport(end); };
   $('#again').onclick = () => { if (confirm('지금 왕국의 기록을 지우고 새로 시작할까요? (보고서는 먼저 복사·저장하세요)')) { st = E.newGame(SC); save(); playOpening(startTurn); } };
@@ -553,14 +555,14 @@ function reportText(end) {
   return L.join('\n');
 }
 function showReport(end) {
-  const txt = reportText(end);
-  $('#rep').innerHTML = `<h2>최종 경영 보고서</h2><div class="report" tabindex="0">${esc(txt)}</div>
+  $('#rep').innerHTML = `<h2>최종 경영 보고서</h2><div class="report" tabindex="0">${esc(reportText(end))}</div>
     <div class="btnrow"><button class="btn gold" id="cp">복사하기</button><button class="btn" id="dl">파일로 저장(.txt)</button><button class="btn ghost" id="pr">인쇄</button><span id="cpmsg" class="hint" aria-live="polite"></span></div>`;
   $('#cp').onclick = async () => {
+    const txt = reportText(end);
     try { await navigator.clipboard.writeText(txt); $('#cpmsg').textContent = '복사했습니다. 학급 게시판이나 과제 칸에 붙여 넣으세요.'; }
     catch { const r = document.createRange(); r.selectNodeContents($('.report')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('#cpmsg').textContent = '자동 복사가 막혀 내용을 선택해 두었습니다. Ctrl+C(길게 눌러 복사)로 복사하세요.'; }
   };
-  $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/plain;charset=utf-8' })); a.download = '왕관의무게_경영보고서.txt'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+  $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + reportText(end)], { type: 'text/plain;charset=utf-8' })); a.download = '왕관의무게_경영보고서.txt'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
   $('#pr').onclick = () => print();
   $('#rep').scrollIntoView({ behavior: 'smooth' });
 }

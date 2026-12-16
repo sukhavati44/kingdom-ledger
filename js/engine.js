@@ -305,8 +305,8 @@ export function revenue(sc, st) {
   const r = R(sc), I = st.inst, out = { tax: 0, trade: 0, policy: 0, byTax: {}, byRoute: {} };
   const eff = (1 + r.bureaucracyIncomeBonus * (I.bureaucracy || 0) + buildingCount(st, 'taxoffice') * (byId(sc.buildings, 'taxoffice')?.collect ?? 0.1)) * ((I.taxFarming || 0) > 0 ? r.taxFarmingYield : 1);
   if (sc.taxes?.length) {
-    for (const t of sc.taxes) { const v = Math.round(t.base * (st.tax[t.id] || 0) * st.stats.economy / r.economyTaxDivisor * eff); out.byTax[t.id] = v; out.tax += v; }
-  } else out.tax = Math.round(st.stats.economy * r.incomePerEconomy * eff * (1 - r.privilegeLoss * (I.privilege || 0)));
+    for (const t of sc.taxes) { const v = Math.round(t.base * (st.tax[t.id] || 0) * Math.max(0, st.stats.economy) / r.economyTaxDivisor * eff); out.byTax[t.id] = v; out.tax += v; } // 정산 중 경제력이 잠시 음수여도 세금은 0 아래로 내려가지 않는다
+  } else out.tax = Math.round(Math.max(0, st.stats.economy) * r.incomePerEconomy * eff * (1 - r.privilegeLoss * (I.privilege || 0)));
   for (const rt of sc.routes || []) { const v = Math.round((st.routes[rt.id] || 0) * rt.perShip * (1 + 0.1 * (I.mercantilism || 0))); out.byRoute[rt.id] = v; out.trade += v; }
   for (const p of sc.policies || []) { const o = p.options.find(x => x.id === st.policies[p.id]) || p.options[0]; out.policy += o.perTurn?.treasury || 0; }
   for (const [pid, p] of Object.entries(st.prov)) for (const b of p.b) out.policy += byId(sc.buildings, b)?.perTurn?.treasury || 0;
