@@ -610,13 +610,13 @@ function openLedger() {
 }
 
 // ---------- 오프닝 ----------
-const FALLBACK_SHOTS = [ // 그림 컷이 없을 때: 살아 있는 지도 위 카메라 이동(vb = 보이는 영역)
-  { caption: '바다 너머에서 은과 향신료를 실은 배들이 돌아온다. 은은 먼 시장에서 비단과 바뀐다.', dur: 7, vb: [0, 260, 900, 560], sfx: 'sail' },
+const FALLBACK_SHOTS = [ // 장면 그림(scene)이 있으면 그 그림, 없으면 살아 있는 지도 위 카메라 이동(vb = 보이는 영역)
+  { scene: 'port', caption: '바다 너머에서 은과 향신료를 실은 배들이 돌아온다. 은은 먼 시장에서 비단과 바뀐다.', dur: 7, vb: [0, 260, 900, 560], sfx: 'sail' },
   { caption: '이웃 왕국들도 같은 바다와 땅을 노린다. 국경 너머로 북소리가 들린다.', dur: 7, vb: [900, 180, 700, 440], sfx: 'drum' },
-  { caption: '전쟁은 길어지고, 평화가 와도 급료는 든다. 그 비용은 누가 내는가?', dur: 7, vb: [640, 0, 900, 560], sfx: 'battle' },
-  { caption: '왕실 장부의 빈칸이 늘어난다. 이자는 쌓이고, 빚은 다음 왕에게 넘겨진다.', dur: 7, vb: [0, 170, 520, 325], sfx: 'coins' },
-  { caption: '농민은 세금을, 상인은 관세를, 귀족은 특권을 이야기한다.', dur: 7, vb: [520, 180, 520, 330], sfx: 'crowd', unrest: true },
-  { caption: '그리고 오늘, 새 국왕이 왕좌에 오른다.', dur: 7, vb: [520, 300, 520, 325], sfx: 'fanfare' },
+  { scene: 'camp', caption: '전쟁은 길어지고, 평화가 와도 급료는 든다. 그 비용은 누가 내는가?', dur: 7, vb: [640, 0, 900, 560], sfx: 'battle' },
+  { scene: 'bank', caption: '왕실 장부의 빈칸이 늘어난다. 이자는 쌓이고, 빚은 다음 왕에게 넘겨진다.', dur: 7, vb: [0, 170, 520, 325], sfx: 'coins' },
+  { scene: 'village', caption: '농민은 세금을, 상인은 관세를, 귀족은 특권을 이야기한다.', dur: 7, vb: [520, 180, 520, 330], sfx: 'crowd', unrest: true },
+  { scene: 'throne', caption: '그리고 오늘, 새 국왕이 왕좌에 오른다.', dur: 7, vb: [520, 300, 520, 325], sfx: 'fanfare' },
   { caption: '강한 나라를 세울 것인가. 그 값은 누가 치르는가.', dur: 6, vb: [0, 0, 1600, 1000], sfx: 'bell', unrest: true },
 ];
 let opTimer = null, opAudio = [];

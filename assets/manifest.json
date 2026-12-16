@@ -14,7 +14,17 @@
   "treasurer": "portraits/treasurer.webp"
  },
  "portraitMoods": {},
- "scenes": {},
+ "scenes": {
+  "bank": "scenes/bank.webp",
+  "camp": "scenes/camp.webp",
+  "council": "scenes/council.webp",
+  "map_trade": "scenes/map_trade.webp",
+  "port": "scenes/port.webp",
+  "salon": "scenes/salon.webp",
+  "throne": "scenes/throne.webp",
+  "village": "scenes/village.webp",
+  "workshop": "scenes/workshop.webp"
+ },
  "map": {
   "base": "map/base.webp"
  },
@@ -81,6 +91,21 @@
   {
    "file": "sprites/*.webp (나머지 18종)",
    "source": "자체 제작 벡터 일러스트(동판화·수채 질감 후처리)",
+   "license": "수업용 자체 제작"
+  },
+  {
+   "file": "scenes/map_trade.webp",
+   "source": "Natural Earth(Public Domain)·NOAA ETOPO(CC0) 기반 Equal Earth 지형·교역로 및 기존 수업용 2D 범선 도상 동판화·수채 가공",
+   "license": "Public Domain / CC0 및 수업용 내부 에셋 활용"
+  },
+  {
+   "file": "scenes/port.webp, scenes/camp.webp, scenes/village.webp, scenes/bank.webp, scenes/workshop.webp, scenes/salon.webp, scenes/throne.webp",
+   "source": "자체 제작 동판화·수채 배경 일러스트 및 기존 수업용 2D 소품·복식·지형 도상(범선·저울·은괴·상자·직물·도자기·모리온·흉갑·언덕·숲) 변형 결합",
+   "license": "수업용 자체 제작 및 내부 에셋 활용"
+  },
+  {
+   "file": "scenes/council.webp",
+   "source": "자체 제작 동판화·수채 배경 일러스트",
    "license": "수업용 자체 제작"
   }
  ]
