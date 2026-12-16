@@ -161,6 +161,7 @@ export function canBuild(sc, st, bid, prov) {
   if (b.where === 'border' && !BORDERS[prov]) return '국경 지방에만 지을 수 있다';
   const p = st.prov[prov]; if (!p) return '없는 지방';
   if (p.b.filter(x => x === bid).length >= (b.maxPer ?? 2)) return '이 지방에는 더 지을 수 없다';
+  if (b.maxTotal != null && buildingCount(st, bid) >= b.maxTotal) return `왕국 전체에 ${b.maxTotal}곳까지만 지을 수 있다`;
   if (p.b.length >= 4) return '지방의 터가 가득 찼다';
   if (st.stats.treasury < b.cost) return '국고 부족';
   return null;
@@ -289,7 +290,10 @@ export function applyDiplomacy(sc, st, action, rivalId, notes = []) {
   const r = st.rivals.find(x => x.id === rivalId), rules = R(sc);
   if (!r || !DIPLO.includes(action) || action === 'none') return;
   if (action === 'alliance') { st.stats.treasury -= rules.allianceCost; r.relation += 15; setFlags(st, { set: ['ally_' + r.id] }); for (const o of st.rivals) if (o !== r) o.relation -= 5; }
-  if (action === 'trade') { r.relation += 8; st.stats.economy += r.personality === 'trader' ? 4 : 2; setFlags(st, { set: ['trade_' + r.id] }); }
+  if (action === 'trade') {
+    if (st.flags.includes('trade_' + r.id)) r.relation += 2; // 이미 맺은 협정 갱신: 새 이익 없이 관계만 조금
+    else { r.relation += 8; st.stats.economy += r.personality === 'trader' ? 4 : 2; setFlags(st, { set: ['trade_' + r.id] }); }
+  }
   if (action === 'negotiate') { if (st.stats.treasury >= rules.negotiateCost) st.stats.treasury -= rules.negotiateCost; else st.stats.stability -= 3; r.relation += 18; st.peace[r.id] = st.turnIdx + 3; }
   if (action === 'deter') { r.relation -= 10; st.stats.stability += 2; r.deterred = true; }
   notes.push({ kind: 'diplo', action, rival: r.id });
@@ -313,11 +317,13 @@ export function upkeepOf(sc, st) {
   if (sc.units?.length) return Math.round(st.units.reduce((a, u) => a + (byId(sc.units, u.type)?.upkeep ?? 10), 0) + Object.values(st.prov).reduce((a, p) => a + p.b.reduce((x, b) => x + (byId(sc.buildings, b)?.upkeep || 0), 0), 0));
   return Math.round(st.stats.military * r.upkeepPerMilitary * ((st.inst.standingArmy || 0) > 0 ? r.standingArmyUpkeep : 1));
 }
-// 연말 정산 미리보기 (난수·전쟁·사건 제외)
+// 연말 정산 미리보기: 복제본에서 실제 정산을 돌리되 난수 사건·전쟁·교역 손실·주변국 변화는 뺀다
 export function preview(sc, st) {
-  const rev = revenue(sc, st), upkeep = upkeepOf(sc, st), rate = interestRate(sc, st), interest = Math.round(st.stats.debt * rate);
-  const spend = Math.min(budgetTotal(st), Math.max(0, st.stats.treasury));
-  return { rev, upkeep, rate, interest, spend, net: rev.total - upkeep - interest, endTreasury: st.stats.treasury - spend + rev.total - upkeep - interest };
+  const c = structuredClone(st); c._preview = true;
+  const before = c.stats.treasury, spend = Math.min(budgetTotal(st), Math.max(0, st.stats.treasury));
+  const res = endTurn(sc, c, []);
+  const f = res.fin;
+  return { rev: f.rev, upkeep: f.upkeep, rate: f.rate, interest: f.interest, spend, borrowed: f.borrowed, net: f.rev.total - f.upkeep - f.interest, endTreasury: c.stats.treasury, before };
 }
 
 // 턴 마감: 예산 집행 → 세입·지출·이자 → 교역 위험 → 주변국 → 전쟁 → 돌발 사건 → 지연 효과 → clamp
@@ -353,6 +359,7 @@ export function endTurn(sc, st, notes = []) {
   }
   if (interest > Math.max(1, rev.total) * rules.debtCrisisRatio) { s.credit -= 3; s.stability -= 3; st.flags.push('debtCrisis'); notes.push({ kind: 'debtCrisis' }); }
   else if (!st.flags.includes('deficit')) s.credit += (I.parliament || 0) >= 2 ? 2 : 1;
+  if (st._preview) { clamp(sc, st); return { notes, fin }; }
   // 교역 위험(해적·폭풍)
   for (const rt of sc.routes || []) {
     const n = st.routes[rt.id] || 0; let lost = 0;
@@ -433,6 +440,14 @@ export function playTurn(sc, st, picks, policies, diplo, snapStats) {
   return res;
 }
 
+export function applyEffects(sc, st, eff) { addStats(st, eff); clamp(sc, st); }
+// 업적: 새로 얻은 것만 돌려준다 (판마다 st.achievements에 누적)
+export function checkAchievements(sc, st) {
+  st.achievements ||= [];
+  const got = (sc.achievements || []).filter(a => !st.achievements.includes(a.id) && evalCond(a.condition, st));
+  st.achievements.push(...got.map(a => a.id));
+  return got;
+}
 export function reactions(sc, st, n = 3) {
   const rand = rng(st.rngState + st.turnIdx);
   const hits = (sc.reactions || []).filter(x => evalCond(x.when, st));

@@ -117,7 +117,7 @@
   "stats": {
     "military": {
       "label": "군사력",
-      "start": 20,
+      "start": 30,
       "min": 0,
       "max": 100
     },
@@ -179,7 +179,7 @@
     },
     "economy": {
       "label": "경제력",
-      "start": 45,
+      "start": 44,
       "min": 0,
       "max": 100
     },
@@ -616,7 +616,79 @@
       },
       "title": "부두의 열쇠",
       "kind": "briefing",
-      "goal": "항구에서 두 항로에 배를 나눠 보내고 수입과 위험을 견줘 보세요."
+      "goal": "연말에 서로 다른 항로 두 곳 이상에 배를 남기세요.",
+      "goalCheck": {
+        "any": [
+          {
+            "all": [
+              {
+                "route": "silver",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "any": [
+                  {
+                    "route": "spice",
+                    "op": ">=",
+                    "value": 1
+                  },
+                  {
+                    "route": "baltic",
+                    "op": ">=",
+                    "value": 1
+                  },
+                  {
+                    "route": "rival_trade",
+                    "op": ">=",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "route": "spice",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "any": [
+                  {
+                    "route": "baltic",
+                    "op": ">=",
+                    "value": 1
+                  },
+                  {
+                    "route": "rival_trade",
+                    "op": ">=",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "route": "baltic",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "route": "rival_trade",
+                "op": ">=",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "goalReward": {
+        "treasury": 4
+      }
     },
     {
       "id": "t2_e1",
@@ -649,7 +721,24 @@
       },
       "title": "은화 한 닢과 빵 한 덩이",
       "kind": "briefing",
-      "goal": "은과 곡물에 보낼 배를 바꾸고 구휼에 쓸 돈을 정하세요."
+      "goal": "곡물 배가 연말에 한 척 이상 남거나, 농민세를 면제하세요.",
+      "goalCheck": {
+        "any": [
+          {
+            "route": "baltic",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "tax": "peasant",
+            "op": "==",
+            "value": 0
+          }
+        ]
+      },
+      "goalReward": {
+        "stability": 2
+      }
     },
     {
       "id": "t2_e2",
@@ -689,7 +778,24 @@
       "replaces": true,
       "title": "은화 한 닢과 빵 한 덩이",
       "kind": "briefing",
-      "goal": "은과 곡물에 보낼 배를 바꾸고 구휼에 쓸 돈을 정하세요."
+      "goal": "연말에 곡물 배를 한 척 이상 남기거나 농민세를 면제하세요.",
+      "goalCheck": {
+        "any": [
+          {
+            "route": "baltic",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "tax": "peasant",
+            "op": "==",
+            "value": 0
+          }
+        ]
+      },
+      "goalReward": {
+        "stability": 2
+      }
     },
     {
       "id": "t3_e1",
@@ -725,7 +831,12 @@
               "relation": -10
             }
           },
-          "result": "동쪽과 가까워졌다. 북쪽은 두 나라의 결속을 경계한다."
+          "result": "동쪽과 가까워졌다. 북쪽은 두 나라의 결속을 경계한다.",
+          "flags": {
+            "set": [
+              "border_talk"
+            ]
+          }
         },
         {
           "id": "b",
@@ -741,6 +852,11 @@
             "all": {
               "relation": 12
             }
+          },
+          "flags": {
+            "set": [
+              "border_talk"
+            ]
           }
         },
         {
@@ -757,7 +873,12 @@
               "relation": -8
             }
           },
-          "result": "왕궁은 강경책을 반겼다. 장터 상인과 이웃은 불편해졌다."
+          "result": "왕궁은 강경책을 반겼다. 장터 상인과 이웃은 불편해졌다.",
+          "flags": {
+            "set": [
+              "border_talk"
+            ]
+          }
         }
       ],
       "history": {
@@ -805,7 +926,24 @@
       },
       "title": "평화에도 나가는 급료",
       "kind": "briefing",
-      "goal": "용병과 상비군의 고용비와 유지비를 비교하고 국경에 배치하세요."
+      "goal": "연말에 요새를 한 곳 이상 갖추거나 연대를 네 개 이상 유지하세요.",
+      "goalCheck": {
+        "any": [
+          {
+            "building": "fort",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "units": "any",
+            "op": ">=",
+            "value": 4
+          }
+        ]
+      },
+      "goalReward": {
+        "treasury": 5
+      }
     },
     {
       "id": "t4_e2",
@@ -850,7 +988,24 @@
       "replaces": true,
       "title": "평화에도 나가는 급료",
       "kind": "briefing",
-      "goal": "용병과 상비군의 고용비와 유지비를 비교하고 국경에 배치하세요."
+      "goal": "연말에 상비군 연대가 하나 이상 있고 국고에 10만 냥 이상 남게 하세요.",
+      "goalCheck": {
+        "all": [
+          {
+            "unit": "regular",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "stat": "treasury",
+            "op": ">=",
+            "value": 10
+          }
+        ]
+      },
+      "goalReward": {
+        "credit": 2
+      }
     },
     {
       "id": "t5_e1",
@@ -882,7 +1037,51 @@
       },
       "title": "사라진 집과 새 농장",
       "kind": "briefing",
-      "goal": "징세 청부와 토지 대장 가운데 지금 국고에 맞는 방법을 찾아보세요."
+      "goal": "징세 청부 중이면 농민세를 ‘가혹’보다 낮게, 직접 징수 중이면 토지 대장과 징세 관청을 갖추세요.",
+      "goalCheck": {
+        "any": [
+          {
+            "all": [
+              {
+                "institution": "taxFarming",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "tax": "peasant",
+                "op": "<=",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "institution": "taxFarming",
+                  "op": ">=",
+                  "value": 1
+                }
+              },
+              {
+                "all": [
+                  {
+                    "reform": "ref_registry"
+                  },
+                  {
+                    "building": "taxoffice",
+                    "op": ">=",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "goalReward": {
+        "credit": 2
+      }
     },
     {
       "id": "t6_e1",
@@ -1070,7 +1269,33 @@
       },
       "title": "봄의 급료와 가을의 세금",
       "kind": "briefing",
-      "goal": "국채를 발행하거나 갚을 때 이자가 어떻게 달라지는지 살펴보세요."
+      "goal": "공채 발행제를 갖추거나, 빚 없이 신용 60 이상으로 해를 마치세요.",
+      "goalCheck": {
+        "any": [
+          {
+            "institution": "publicDebt",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "all": [
+              {
+                "stat": "debt",
+                "op": "==",
+                "value": 0
+              },
+              {
+                "stat": "credit",
+                "op": ">=",
+                "value": 60
+              }
+            ]
+          }
+        ]
+      },
+      "goalReward": {
+        "treasury": 4
+      }
     },
     {
       "id": "t7_e2",
@@ -1114,7 +1339,31 @@
       "replaces": true,
       "title": "봄의 급료와 가을의 세금",
       "kind": "briefing",
-      "goal": "국채를 발행하거나 갚을 때 이자가 어떻게 달라지는지 살펴보세요."
+      "goal": "연말까지 빚을 다 갚거나, 상환 재원을 지정하고 신용 55 이상을 지키세요.",
+      "goalCheck": {
+        "any": [
+          {
+            "stat": "debt",
+            "op": "==",
+            "value": 0
+          },
+          {
+            "all": [
+              {
+                "reform": "ref_fund"
+              },
+              {
+                "stat": "credit",
+                "op": ">=",
+                "value": 55
+              }
+            ]
+          }
+        ]
+      },
+      "goalReward": {
+        "credit": 2
+      }
     },
     {
       "id": "t8_e1",
@@ -1146,7 +1395,33 @@
       },
       "title": "공방 앞의 수입 직물",
       "kind": "briefing",
-      "goal": "공방 육성과 조선소 건설 중 어디에 투자할지 정하세요."
+      "goal": "공방을 한 곳 이상 짓거나, 조선소를 갖추고 연말에 배를 세 척 이상 보유하세요.",
+      "goalCheck": {
+        "any": [
+          {
+            "building": "manufactory",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "all": [
+              {
+                "building": "shipyard",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "ships": true,
+                "op": ">=",
+                "value": 3
+              }
+            ]
+          }
+        ]
+      },
+      "goalReward": {
+        "treasury": 5
+      }
     },
     {
       "id": "t9_e1",
@@ -1169,7 +1444,7 @@
         {
           "id": "a",
           "label": "독점권 부여",
-          "desc": "왕실 회사에 판매를 맡긴다.",
+          "desc": "왕실 회사에 판매를 맡긴다. 내년에 세리아로 배를 보내면 새 판로가 열릴 수 있다.",
           "effects": {
             "treasury": 35,
             "rights": -3,
@@ -1187,26 +1462,39 @@
               },
               "note": "구매 거부로 거래가 줄었다."
             }
-          ]
+          ],
+          "flags": {
+            "set": [
+              "sole_trade"
+            ]
+          }
         },
         {
           "id": "b",
           "label": "대표와 협상",
-          "desc": "세율을 낮추고 대표를 초청한다.",
+          "desc": "상인세를 ‘낮음’으로 정한다. 내년에도 낮음 이하로 두고 세리아에 배를 보내면 어떨까?",
           "effects": {
             "treasury": -14,
             "rights": 6,
             "stability": 3
           },
-          "result": "주민 일부가 회의에 들어왔다. 여전히 배제된 이들이 있다.",
+          "result": "상인세는 ‘낮음’으로 정했다. 상인들은 세율을 다시 올리면 가게를 닫겠다고 했다.",
           "institutions": {
             "parliament": 1
+          },
+          "flags": {
+            "set": [
+              "port_pact"
+            ]
+          },
+          "tax": {
+            "merchant": 1
           }
         },
         {
           "id": "c",
           "label": "현지 의회에 위임",
-          "desc": "현지에서 부담액을 정하게 한다.",
+          "desc": "현지에 세금을 맡긴다. 내년에 곡물 배를 보내면 현지와 공동 구매를 노릴 수 있다.",
           "effects": {
             "treasury": -21,
             "economy": 4,
@@ -1217,6 +1505,11 @@
             "all": {
               "relation": 4
             }
+          },
+          "flags": {
+            "set": [
+              "local_pact"
+            ]
           }
         }
       ],
@@ -1231,7 +1524,7 @@
       },
       "title": "바다 건너온 항의서",
       "kind": "decision",
-      "goal": "세리아와 거래할 배를 정한 뒤 식민지의 요구에 답하세요."
+      "goal": "식민지 대표가 항의합니다. 항구의 상인세와 세리아 교역을 함께 점검하세요."
     },
     {
       "id": "t9_e2",
@@ -1254,7 +1547,7 @@
         {
           "id": "a",
           "label": "독점권 부여",
-          "desc": "왕실 회사에 판매를 맡긴다.",
+          "desc": "왕실 회사에 판매를 맡긴다. 내년에 세리아로 배를 보내면 새 판로가 열릴 수 있다.",
           "effects": {
             "treasury": 35,
             "rights": -3,
@@ -1272,27 +1565,40 @@
               },
               "note": "구매 거부로 거래가 줄었다."
             }
-          ]
+          ],
+          "flags": {
+            "set": [
+              "sole_trade"
+            ]
+          }
         },
         {
           "id": "b",
           "label": "관세 재협상",
-          "desc": "직물과 차의 세율을 함께 논의한다.",
+          "desc": "상인세를 ‘낮음’으로 정한다. 내년에도 낮음 이하로 두고 세리아에 배를 보내면 어떨까?",
           "effects": {
             "treasury": -18,
             "economy": 2,
             "rights": 6,
             "stability": 3
           },
-          "result": "일부 대표가 협상에 들어왔고 거래가 풀리기 시작했다.",
+          "result": "상인세는 ‘낮음’으로 정했다. 상인들은 세율을 다시 올리면 가게를 닫겠다고 했다.",
           "institutions": {
             "parliament": 1
+          },
+          "flags": {
+            "set": [
+              "port_pact"
+            ]
+          },
+          "tax": {
+            "merchant": 1
           }
         },
         {
           "id": "c",
           "label": "현지 의회에 위임",
-          "desc": "현지에서 부담액을 정하게 한다.",
+          "desc": "현지에 세금을 맡긴다. 내년에 곡물 배를 보내면 현지와 공동 구매를 노릴 수 있다.",
           "effects": {
             "treasury": -21,
             "economy": 4,
@@ -1303,6 +1609,11 @@
             "all": {
               "relation": 4
             }
+          },
+          "flags": {
+            "set": [
+              "local_pact"
+            ]
           }
         }
       ],
@@ -1324,7 +1635,7 @@
       "replaces": true,
       "title": "바다 건너온 항의서",
       "kind": "decision",
-      "goal": "세리아와 거래할 배를 정한 뒤 식민지의 요구에 답하세요."
+      "goal": "식민지 대표가 항의합니다. 항구의 상인세와 세리아 교역을 함께 점검하세요."
     },
     {
       "id": "t10_e1",
@@ -1347,19 +1658,24 @@
         {
           "id": "a",
           "label": "왕명으로 징수",
-          "desc": "이번 특별세를 표결 없이 걷는다.",
+          "desc": "표결 없이 특별세를 걷는다. 내년에 농민세까지 무거우면 마을이 들고일어날 수 있다.",
           "effects": {
             "treasury": 29,
             "military": 7,
             "rights": -4,
             "stability": -3
           },
-          "result": "빨리 걷어 군비로 돌렸다. 절차를 둘러싼 불만이 남는다."
+          "result": "빨리 걷어 군비로 돌렸다. 절차를 둘러싼 불만이 남는다.",
+          "flags": {
+            "set": [
+              "royal_levy"
+            ]
+          }
         },
         {
           "id": "b",
           "label": "과세 동의 보장",
-          "desc": "의회 표결을 기다린다.",
+          "desc": "의회 표결을 기다린다. 내년에 지출 공개 단계에 있으면 납세자의 신뢰를 얻을 수 있다.",
           "effects": {
             "treasury": -15,
             "rights": 8,
@@ -1368,18 +1684,26 @@
           "result": "시간과 비용을 들여 앞으로의 징수 규칙을 정했다.",
           "institutions": {
             "parliament": 2
+          },
+          "flags": {
+            "set": [
+              "open_levy"
+            ]
           }
         },
         {
           "id": "c",
           "label": "신분별 타협",
-          "desc": "일부 감면을 대가로 협조를 얻는다.",
+          "desc": "귀족·성직자의 세금을 ‘면세 특권’으로 정하고 일시금을 받는다.",
           "effects": {
             "treasury": 12,
             "stability": 4,
             "livelihood": -3
           },
-          "result": "유력자들은 돌아왔지만 부담이 고르게 나뉘지는 않았다."
+          "result": "유력자들은 돌아왔지만 부담이 고르게 나뉘지는 않았다.",
+          "tax": {
+            "noble": 0
+          }
         }
       ],
       "history": {
@@ -1394,7 +1718,183 @@
       },
       "title": "빈 의자의 주인",
       "kind": "decision",
-      "goal": "의회에 줄 권한을 정하고 과세에 필요한 동의를 살펴보세요."
+      "goal": "곡물 항로에 배를 보내 보세요. 지난 회의에서 현지에 세금을 맡겼다면 밀을 함께 살 기회가 생깁니다."
+    },
+    {
+      "id": "t10_e2",
+      "turn": "t10",
+      "chapter": "c6",
+      "type": "conditional",
+      "scene": "council",
+      "situation": "왕실 회사 창고가 차 상자로 꽉 찼다. 왕실이 새 부담금까지 청하자 도시 대표들이 문 앞에서 멈춰 섰다.",
+      "dialogue": [
+        {
+          "speaker": "treasurer",
+          "text": "세금부터 더 걷을까요? 팔리지 않은 차부터 치울까요?"
+        },
+        {
+          "speaker": "merchant",
+          "text": "그렇다면 세금을 낼 사람의 뜻은 어디에 씁니까?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "label": "왕명으로 징수",
+          "desc": "표결 없이 특별세를 걷는다. 내년에 농민세까지 무거우면 마을이 들고일어날 수 있다.",
+          "effects": {
+            "treasury": 29,
+            "military": 7,
+            "rights": -4,
+            "stability": -3
+          },
+          "result": "빨리 걷어 군비로 돌렸다. 절차를 둘러싼 불만이 남는다.",
+          "flags": {
+            "set": [
+              "royal_levy"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": "과세 동의 보장",
+          "desc": "의회 표결을 기다린다. 내년에 지출 공개 단계에 있으면 납세자의 신뢰를 얻을 수 있다.",
+          "effects": {
+            "treasury": -15,
+            "rights": 8,
+            "credit": 5
+          },
+          "result": "시간과 비용을 들여 앞으로의 징수 규칙을 정했다.",
+          "institutions": {
+            "parliament": 2
+          },
+          "flags": {
+            "set": [
+              "open_levy"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": "신분별 타협",
+          "desc": "귀족·성직자의 세금을 ‘면세 특권’으로 정하고 일시금을 받는다.",
+          "effects": {
+            "treasury": 12,
+            "stability": 4,
+            "livelihood": -3
+          },
+          "result": "유력자들은 돌아왔지만 부담이 고르게 나뉘지는 않았다.",
+          "tax": {
+            "noble": 0
+          }
+        }
+      ],
+      "history": {
+        "real": "앞선 시기의 영국을 보자. 1628년 의회는 찰스 1세의 과세에 맞서 권리 청원을 냈다. 청교도 탄압도 갈등을 키웠다. 17세기 후반 프랑스에서는 루이 14세가 왕권을 강화했다.",
+        "principle": "긴급한 재정 수요는 의회와의 협력도, 왕실의 일방적인 징수도 촉진할 수 있었다.",
+        "concept": "영국 혁명 배경의 쟁점은 과세 동의와 종교 문제였다. 당시 의회가 모든 주민을 대표한 것은 아니다.",
+        "sourceRefs": [
+          "M2",
+          "M3",
+          "H3"
+        ]
+      },
+      "title": "팔리지 않은 차",
+      "kind": "decision",
+      "goal": "세리아 교역에 배를 한 척 이상 보내 보세요. 창고의 차를 팔아 손해를 줄일 수도 있습니다.",
+      "replaces": true,
+      "priority": 4,
+      "condition": {
+        "flag": "sole_trade"
+      }
+    },
+    {
+      "id": "t10_e3",
+      "turn": "t10",
+      "chapter": "c6",
+      "type": "conditional",
+      "scene": "council",
+      "situation": "지난번 협상에 나선 상인들이 찻집에 도시 대표를 불렀다. 세금을 다시 올리려면 의회의 동의부터 받으라고 한다.",
+      "dialogue": [
+        {
+          "speaker": "treasurer",
+          "text": "상인들이 이번에는 서명한 약속을 가져왔습니다."
+        },
+        {
+          "speaker": "merchant",
+          "text": "그렇다면 세금을 낼 사람의 뜻은 어디에 씁니까?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "label": "왕명으로 징수",
+          "desc": "표결 없이 특별세를 걷는다. 내년에 농민세까지 무거우면 마을이 들고일어날 수 있다.",
+          "effects": {
+            "treasury": 29,
+            "military": 7,
+            "rights": -4,
+            "stability": -3
+          },
+          "result": "빨리 걷어 군비로 돌렸다. 절차를 둘러싼 불만이 남는다.",
+          "flags": {
+            "set": [
+              "royal_levy"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": "과세 동의 보장",
+          "desc": "의회 표결을 기다린다. 내년에 지출 공개 단계에 있으면 납세자의 신뢰를 얻을 수 있다.",
+          "effects": {
+            "treasury": -15,
+            "rights": 8,
+            "credit": 5
+          },
+          "result": "시간과 비용을 들여 앞으로의 징수 규칙을 정했다.",
+          "institutions": {
+            "parliament": 2
+          },
+          "flags": {
+            "set": [
+              "open_levy"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": "신분별 타협",
+          "desc": "귀족·성직자의 세금을 ‘면세 특권’으로 정하고 일시금을 받는다.",
+          "effects": {
+            "treasury": 12,
+            "stability": 4,
+            "livelihood": -3
+          },
+          "result": "유력자들은 돌아왔지만 부담이 고르게 나뉘지는 않았다.",
+          "tax": {
+            "noble": 0
+          }
+        }
+      ],
+      "history": {
+        "real": "앞선 시기의 영국을 보자. 1628년 의회는 찰스 1세의 과세에 맞서 권리 청원을 냈다. 청교도 탄압도 갈등을 키웠다. 17세기 후반 프랑스에서는 루이 14세가 왕권을 강화했다.",
+        "principle": "긴급한 재정 수요는 의회와의 협력도, 왕실의 일방적인 징수도 촉진할 수 있었다.",
+        "concept": "영국 혁명 배경의 쟁점은 과세 동의와 종교 문제였다. 당시 의회가 모든 주민을 대표한 것은 아니다.",
+        "sourceRefs": [
+          "M2",
+          "M3",
+          "H3"
+        ]
+      },
+      "title": "찻집에서 온 초대장",
+      "kind": "decision",
+      "goal": "상인세를 낮음 이하로 두고 세리아에 배를 보내 보세요. 주문서를 받을 기회입니다.",
+      "replaces": true,
+      "priority": 4,
+      "condition": {
+        "flag": "port_pact"
+      }
     },
     {
       "id": "t11_e1",
@@ -1417,34 +1917,47 @@
         {
           "id": "a",
           "label": "영지 특별세 감면",
-          "desc": "평민에게만 일시 부담금을 청한다.",
+          "desc": "귀족·성직자는 면세로 정하고 평민에게만 일시 부담금을 청한다.",
           "effects": {
             "treasury": 27,
             "livelihood": -1,
             "rights": -3,
             "stability": -4
           },
-          "result": "상층의 지지를 얻고 마을의 불만을 샀다."
+          "result": "상층의 지지를 얻고 마을의 불만을 샀다.",
+          "tax": {
+            "noble": 0
+          },
+          "flags": {
+            "set": [
+              "estate_exempt"
+            ]
+          }
         },
         {
           "id": "b",
           "label": "영지 분담안 표결",
-          "desc": "영지에도 특별 분담금을 요청한다.",
+          "desc": "영지의 특별 분담금을 표결한다. 지도에서 정한 세율은 유지한다. 내년에는 영지 과세와 가벼운 농민세를 함께 노려 보자.",
           "effects": {
             "treasury": 14,
             "rights": 6,
             "livelihood": 4,
             "stability": -5
           },
-          "result": "농가 부담을 덜었다. 면세 문서를 가진 이들이 항의한다.",
+          "result": "특별 분담금 일부를 농가에 돌렸다. 영주들은 내년에도 내야 하는지 묻는다.",
           "institutions": {
             "bureaucracy": 1
+          },
+          "flags": {
+            "set": [
+              "estate_pact"
+            ]
           }
         },
         {
           "id": "c",
           "label": "지역별 감면 심사",
-          "desc": "주민과 세금 기록을 함께 살핀다.",
+          "desc": "농민세를 ‘가벼움’으로 정하고 주민과 세금 기록을 함께 살핀다. 내년에 인쇄소가 있으면 장부를 나눠 볼 수 있다.",
           "effects": {
             "treasury": -16,
             "livelihood": 3,
@@ -1454,6 +1967,14 @@
           "result": "조정에는 비용이 들지만 목소리를 낼 자리가 생겼다.",
           "institutions": {
             "parliament": 1
+          },
+          "tax": {
+            "peasant": 1
+          },
+          "flags": {
+            "set": [
+              "local_review"
+            ]
           }
         }
       ],
@@ -1469,7 +1990,7 @@
       },
       "title": "면세 문서의 무게",
       "kind": "decision",
-      "goal": "세금을 내는 계층과 발언권이 큰 계층을 비교해 보세요."
+      "goal": "농민세 한 단계를 줄여 보세요. 부족한 세입을 다른 집단에 맡길 수 있나요?"
     },
     {
       "id": "t11_e2",
@@ -1492,34 +2013,50 @@
         {
           "id": "a",
           "label": "영지 특별세 감면",
-          "desc": "평민에게만 일시 부담금을 청한다.",
+          "desc": "귀족·성직자는 면세로 정하고 평민에게만 일시 부담금을 청한다.",
           "effects": {
             "treasury": 27,
             "livelihood": -1,
             "rights": -3,
             "stability": -4
           },
-          "result": "상층의 지지를 얻고 마을의 불만을 샀다."
+          "result": "상층의 지지를 얻고 마을의 불만을 샀다.",
+          "tax": {
+            "noble": 0
+          },
+          "flags": {
+            "set": [
+              "estate_exempt"
+            ]
+          }
         },
         {
           "id": "b",
           "label": "영지 분담안 표결",
-          "desc": "영지에도 특별 분담금을 요청한다.",
+          "desc": "귀족·성직자 세금을 ‘일부 과세’로 정한다. 내년에도 영지가 분담하고 농민세가 가벼움 이하면 농가에 도움이 된다.",
           "effects": {
             "treasury": 17,
             "rights": 7,
             "livelihood": 4,
             "stability": -6
           },
-          "result": "과세 대상은 늘고 기존 특권층의 항의도 거세졌다.",
+          "result": "영지의 분담액을 일부 과세로 정했다. 농가에 돌아갈 지원을 두고 논쟁이 일었다.",
           "institutions": {
             "bureaucracy": 1
+          },
+          "tax": {
+            "noble": 1
+          },
+          "flags": {
+            "set": [
+              "estate_pact"
+            ]
           }
         },
         {
           "id": "c",
           "label": "지역별 감면 심사",
-          "desc": "주민과 세금 기록을 함께 살핀다.",
+          "desc": "농민세를 ‘가벼움’으로 정하고 주민과 세금 기록을 함께 살핀다. 내년에 인쇄소가 있으면 장부를 나눠 볼 수 있다.",
           "effects": {
             "treasury": -16,
             "livelihood": 3,
@@ -1529,6 +2066,14 @@
           "result": "조정에는 비용이 들지만 목소리를 낼 자리가 생겼다.",
           "institutions": {
             "parliament": 1
+          },
+          "tax": {
+            "peasant": 1
+          },
+          "flags": {
+            "set": [
+              "local_review"
+            ]
           }
         }
       ],
@@ -1551,7 +2096,7 @@
       "replaces": true,
       "title": "면세 문서의 무게",
       "kind": "decision",
-      "goal": "세금을 내는 계층과 발언권이 큰 계층을 비교해 보세요."
+      "goal": "농민세 한 단계를 줄여 보세요. 부족한 세입을 다른 집단에 맡길 수 있나요?"
     },
     {
       "id": "t12_e1",
@@ -1585,7 +2130,12 @@
             "stability": -4,
             "treasury": -15
           },
-          "result": "왕실의 명령은 빨라졌다. 불만을 전할 문은 좁아졌다."
+          "result": "왕실의 명령은 빨라졌다. 불만을 전할 문은 좁아졌다.",
+          "flags": {
+            "set": [
+              "last_vote"
+            ]
+          }
         },
         {
           "id": "b",
@@ -1598,21 +2148,34 @@
           "result": "대표 사이의 표 가치는 같아졌다. 대표를 고르지 못한 주민도 있다.",
           "institutions": {
             "parliament": 1
+          },
+          "flags": {
+            "set": [
+              "last_vote"
+            ]
           }
         },
         {
           "id": "c",
           "label": "공개 토론",
-          "desc": "왕실 지출을 공개하고 청원을 듣는다.",
+          "desc": "왕실 지출을 공개하고 올해 농민세를 면제한다. 마지막 세입이 줄 수 있다.",
           "effects": {
             "treasury": -12,
             "rights": 5,
             "stability": 5,
             "credit": 3
           },
-          "result": "의견을 들을 길이 열렸다. 지출을 바꿀 권한은 아직 논쟁 중이다.",
+          "result": "농가가 면제 고지서를 받았다. 내년 예산을 누가 정할지는 논쟁 중이다.",
           "institutions": {
             "parliament": 1
+          },
+          "flags": {
+            "set": [
+              "last_vote"
+            ]
+          },
+          "tax": {
+            "peasant": 0
           }
         }
       ],
@@ -1628,7 +2191,7 @@
       },
       "title": "한 신분에 한 표?",
       "kind": "decision",
-      "goal": "장부를 마지막으로 조절하고 누구의 목소리를 들을지 정하세요."
+      "goal": "농민세를 가볍게 할 여력이 있나요? 마지막 세입과 구휼 예산을 견준 뒤 청원을 들으세요."
     },
     {
       "id": "t12_e2",
@@ -1658,7 +2221,12 @@
             "stability": -4,
             "treasury": -15
           },
-          "result": "왕실의 명령은 빨라졌다. 불만을 전할 문은 좁아졌다."
+          "result": "왕실의 명령은 빨라졌다. 불만을 전할 문은 좁아졌다.",
+          "flags": {
+            "set": [
+              "last_vote"
+            ]
+          }
         },
         {
           "id": "b",
@@ -1671,21 +2239,34 @@
           "result": "청원인 일부가 돌아왔다. 회의에 나올 수 없는 사람들은 여전히 남았다.",
           "institutions": {
             "parliament": 1
+          },
+          "flags": {
+            "set": [
+              "last_vote"
+            ]
           }
         },
         {
           "id": "c",
           "label": "공개 토론",
-          "desc": "왕실 지출을 공개하고 청원을 듣는다.",
+          "desc": "왕실 지출을 공개하고 올해 농민세를 면제한다. 마지막 세입이 줄 수 있다.",
           "effects": {
             "treasury": -12,
             "rights": 5,
             "stability": 5,
             "credit": 3
           },
-          "result": "의견을 들을 길이 열렸다. 지출을 바꿀 권한은 아직 논쟁 중이다.",
+          "result": "농가가 면제 고지서를 받았다. 내년 예산을 누가 정할지는 논쟁 중이다.",
           "institutions": {
             "parliament": 1
+          },
+          "flags": {
+            "set": [
+              "last_vote"
+            ]
+          },
+          "tax": {
+            "peasant": 0
           }
         }
       ],
@@ -1712,7 +2293,107 @@
       "replaces": true,
       "title": "한 신분에 한 표?",
       "kind": "decision",
-      "goal": "장부를 마지막으로 조절하고 누구의 목소리를 들을지 정하세요."
+      "goal": "정치 안정이 45 미만입니다. 궁정 예산과 구휼을 살피고, 마지막 세금을 누가 부담할지 정하세요."
+    },
+    {
+      "id": "t12_e3",
+      "turn": "t12",
+      "chapter": "c7",
+      "type": "conditional",
+      "scene": "salon",
+      "situation": "영지 분담안을 표결한 뒤 농가와 영주가 각자의 세금 장부를 가져왔다. 표결권을 신분별로 나눌지, 대표마다 줄지 의견이 갈린다.",
+      "dialogue": [
+        {
+          "speaker": "noble",
+          "text": "우리가 돈을 더 내면 표도 더 주는 겁니까?"
+        },
+        {
+          "speaker": "farmer",
+          "text": "신분마다 한 표라면 우리 마을의 수많은 사람은요?"
+        },
+        {
+          "speaker": "thinker",
+          "text": "더 많이 내는 사람에게 더 많은 표를 줘야 할까요?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "label": "청원 제한",
+          "desc": "왕실 지지 세력에 의지한다.",
+          "effects": {
+            "military": 5,
+            "rights": -4,
+            "stability": -4,
+            "treasury": -15
+          },
+          "result": "왕실의 명령은 빨라졌다. 불만을 전할 문은 좁아졌다.",
+          "flags": {
+            "set": [
+              "last_vote"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": "대표별 표결",
+          "desc": "신분 대신 대표 한 사람마다 한 표를 준다.",
+          "effects": {
+            "rights": 9,
+            "stability": -3
+          },
+          "result": "대표 사이의 표 가치는 같아졌다. 대표를 고르지 못한 주민도 있다.",
+          "institutions": {
+            "parliament": 1
+          },
+          "flags": {
+            "set": [
+              "last_vote"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": "공개 토론",
+          "desc": "왕실 지출을 공개하고 올해 농민세를 면제한다. 마지막 세입이 줄 수 있다.",
+          "effects": {
+            "treasury": -12,
+            "rights": 5,
+            "stability": 5,
+            "credit": 3
+          },
+          "result": "농가가 면제 고지서를 받았다. 내년 예산을 누가 정할지는 논쟁 중이다.",
+          "institutions": {
+            "parliament": 1
+          },
+          "flags": {
+            "set": [
+              "last_vote"
+            ]
+          },
+          "tax": {
+            "peasant": 0
+          }
+        }
+      ],
+      "history": {
+        "real": "18세기 유럽의 계몽사상은 이성으로 관습을 비판했다. 프랑스에서는 불평등한 신분제와 전쟁으로 인한 재정난 속에 1789년 삼부회가 소집됐고 신분별 표결이 쟁점이 됐다.",
+        "principle": "재정난과 불평등에 권리를 설명할 새로운 생각이 더해지면 정치 변화 요구가 커질 수 있다. 결과는 정해져 있지 않았다.",
+        "concept": "사회 계약설은 국가의 성립을 사람들의 계약으로 설명한다. 루소는 주권이 국민에게 있다고 봤다.",
+        "sourceRefs": [
+          "M4",
+          "H3",
+          "V"
+        ]
+      },
+      "title": "농가가 가져온 두 장의 장부",
+      "kind": "decision",
+      "goal": "귀족·성직자에게 일부 이상 과세하고 농민세는 가벼움 이하로 두면 농가에 여유가 생길 수 있습니다.",
+      "replaces": true,
+      "priority": 4,
+      "condition": {
+        "flag": "estate_pact"
+      }
     }
   ],
   "glossary": [
@@ -2031,7 +2712,21 @@
           {
             "stat": "debt",
             "op": ">=",
-            "value": 155
+            "value": 180
+          },
+          {
+            "any": [
+              {
+                "stat": "treasury",
+                "op": "<",
+                "value": 100
+              },
+              {
+                "stat": "debt",
+                "op": ">=",
+                "value": 300
+              }
+            ]
           }
         ]
       },
@@ -2093,12 +2788,12 @@
           {
             "stat": "military",
             "op": ">=",
-            "value": 52
+            "value": 50
           },
           {
             "stat": "rights",
             "op": "<",
-            "value": 49
+            "value": 52
           }
         ]
       },
@@ -2112,7 +2807,7 @@
           {
             "stat": "rights",
             "op": ">=",
-            "value": 60
+            "value": 58
           },
           {
             "stat": "stability",
@@ -2186,19 +2881,19 @@
     "incomePerEconomy": 1.08,
     "bureaucracyIncomeBonus": 0.11,
     "armsRaceResponse": 1,
-    "warThreshold": 23,
+    "warThreshold": 21,
     "baseRate": 0.1,
     "minRate": 0.024,
     "creditRateFactor": 0.00065,
     "publicDebtRateCut": 0.009,
-    "bondBase": 16,
-    "bondPerCredit": 0.6,
-    "bondPerLevel": 14,
+    "bondBase": 12,
+    "bondPerCredit": 0.45,
+    "bondPerLevel": 10,
     "mercDesertShare": 0.25,
     "regularPowerCap": 14,
     "maxUnits": 7,
     "shipCost": 28,
-    "negotiateCost": 22,
+    "negotiateCost": 25,
     "allianceCost": 30,
     "nationalDefenseShare": 0.52,
     "taxFarmingLivelihood": -0.55
@@ -2318,7 +3013,7 @@
       "cost": 38,
       "upkeep": 1,
       "perTurn": {},
-      "collect": 0.14,
+      "collect": 0.11,
       "requires": {
         "institutions": {
           "bureaucracy": 1
@@ -2570,7 +3265,7 @@
       "requires": {
         "turnAtLeast": 3
       },
-      "desc": "지역 대표에게 납부액을 협의할 자리를 준다.",
+      "desc": "지역 대표가 분담액을 협의한다. 과세 동의권을 논의할 길이 열린다.",
       "history": "조세를 두고 군주와 대표들이 협상한 방식은 지역마다 달랐다.",
       "sourceRefs": [
         "M3"
@@ -3083,9 +3778,662 @@
       },
       "text": "형편이 어려워진 이웃에게 곡물과 일손을 모아 보냈다. 왕실 바깥에서도 해법을 찾고 있다.",
       "anim": "coin"
+    },
+    {
+      "id": "new_quay",
+      "label": "창고 뒷문의 손님",
+      "chance": 0.85,
+      "condition": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 10
+          },
+          {
+            "flag": "sole_trade"
+          },
+          {
+            "route": "rival_trade",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "effects": {
+        "treasury": 7,
+        "economy": 2
+      },
+      "text": "왕실 회사가 세리아 배에 남은 차를 실었다. 구매 거부로 잃은 거래를 일부 만회했다.",
+      "anim": "coin",
+      "prov": "port",
+      "sourceRefs": [
+        "M3",
+        "H3"
+      ]
+    },
+    {
+      "id": "new_order",
+      "label": "찻잔을 다시 꺼낸 상인들",
+      "chance": 0.9,
+      "condition": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 10
+          },
+          {
+            "flag": "port_pact"
+          },
+          {
+            "tax": "merchant",
+            "op": "<=",
+            "value": 1
+          },
+          {
+            "route": "rival_trade",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "effects": {
+        "treasury": 8,
+        "credit": 2
+      },
+      "text": "세율 약속을 지킨 항구에 세리아 주문서가 도착했다.",
+      "anim": "coin",
+      "prov": "port",
+      "sourceRefs": [
+        "M3",
+        "H3"
+      ]
+    },
+    {
+      "id": "broken_word",
+      "label": "찻집에 걸린 자물쇠",
+      "chance": 0.72,
+      "condition": {
+        "all": [
+          {
+            "turn": true,
+            "op": ">=",
+            "value": 10
+          },
+          {
+            "flag": "port_pact"
+          },
+          {
+            "not": {
+              "tax": "merchant",
+              "op": "<=",
+              "value": 1
+            }
+          }
+        ]
+      },
+      "effects": {
+        "economy": -4,
+        "credit": -5,
+        "stability": -2
+      },
+      "text": "세금을 다시 올리자 협상에 나섰던 상인들이 가게 문을 닫았다.",
+      "anim": "riot",
+      "prov": "port",
+      "sourceRefs": [
+        "M3",
+        "H3"
+      ]
+    },
+    {
+      "id": "joint_buy",
+      "label": "두 항구가 함께 산 밀",
+      "chance": 0.86,
+      "condition": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 10
+          },
+          {
+            "flag": "local_pact"
+          },
+          {
+            "route": "baltic",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "effects": {
+        "livelihood": 3,
+        "economy": 1
+      },
+      "text": "현지 대표가 곡물 배의 빈자리를 모아 밀을 싸게 사들였다.",
+      "anim": "coin",
+      "prov": "granary",
+      "sourceRefs": [
+        "M3",
+        "H3"
+      ]
+    },
+    {
+      "id": "second_bill",
+      "label": "한 집에 고지서가 두 장",
+      "chance": 0.8,
+      "condition": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 11
+          },
+          {
+            "flag": "royal_levy"
+          },
+          {
+            "not": {
+              "tax": "peasant",
+              "op": "<=",
+              "value": 1
+            }
+          }
+        ]
+      },
+      "effects": {
+        "stability": -3,
+        "livelihood": -2
+      },
+      "text": "왕명으로 특별세를 낸 농가가 무거운 농민세 고지서까지 들고 관청으로 몰려왔다.",
+      "anim": "riot",
+      "prov": "granary",
+      "sourceRefs": [
+        "M2",
+        "M3"
+      ]
+    },
+    {
+      "id": "posted",
+      "label": "광장에 붙은 영수증",
+      "chance": 0.86,
+      "condition": {
+        "all": [
+          {
+            "turn": true,
+            "op": ">=",
+            "value": 11
+          },
+          {
+            "flag": "open_levy"
+          },
+          {
+            "institution": "parliament",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "effects": {
+        "credit": 3,
+        "stability": 2
+      },
+      "text": "의회에서 승인한 돈의 행방을 마을 대표들이 직접 확인했다.",
+      "anim": "print",
+      "prov": "capital",
+      "sourceRefs": [
+        "M3",
+        "H3"
+      ]
+    },
+    {
+      "id": "shared",
+      "label": "두 사람이 든 세금 자루",
+      "chance": 0.9,
+      "condition": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 12
+          },
+          {
+            "flag": "estate_pact"
+          },
+          {
+            "not": {
+              "tax": "noble",
+              "op": "==",
+              "value": 0
+            }
+          },
+          {
+            "tax": "peasant",
+            "op": "<=",
+            "value": 1
+          }
+        ]
+      },
+      "effects": {
+        "livelihood": 3,
+        "stability": 2
+      },
+      "text": "영지에서도 돈을 내고 농민세는 가벼워졌다. 농가가 겨울을 날 곡식을 남겼다.",
+      "anim": "coin",
+      "prov": "granary",
+      "sourceRefs": [
+        "M4",
+        "H3"
+      ]
+    },
+    {
+      "id": "late_remission",
+      "label": "찢어 버린 고지서",
+      "chance": 0.85,
+      "condition": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 12
+          },
+          {
+            "flag": "estate_exempt"
+          },
+          {
+            "tax": "peasant",
+            "op": "<=",
+            "value": 1
+          }
+        ]
+      },
+      "effects": {
+        "stability": 3,
+        "livelihood": 2
+      },
+      "text": "지난해 부담금을 냈던 농가에 가벼워진 세금 소식이 닿았다. 항의하러 모였던 마을 사람들이 돌아갔다.",
+      "anim": "print",
+      "prov": "granary",
+      "sourceRefs": [
+        "M4",
+        "H3"
+      ]
+    },
+    {
+      "id": "copies",
+      "label": "장부를 한 부 더",
+      "chance": 0.85,
+      "condition": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 12
+          },
+          {
+            "flag": "local_review"
+          },
+          {
+            "building": "printing",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "effects": {
+        "rights": 3,
+        "credit": 2
+      },
+      "text": "마을 대표가 검토한 장부를 인쇄소에서 찍어 나눴다. 주민들이 직접 틀린 대목을 찾아냈다.",
+      "anim": "print",
+      "prov": "capital",
+      "sourceRefs": [
+        "M4",
+        "H3"
+      ]
+    },
+    {
+      "id": "berth",
+      "label": "부두에 빈자리가 없다",
+      "chance": 0.75,
+      "condition": {
+        "all": [
+          {
+            "turn": true,
+            "op": ">=",
+            "value": 4
+          },
+          {
+            "route": "rival_trade",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "effects": {
+        "treasury": -12,
+        "economy": -2
+      },
+      "text": "세리아에 배가 세 척 이상 몰려 하역료가 뛰었다. 다음에는 다른 항로로 나눠 보낼까?",
+      "anim": "coin",
+      "prov": "port",
+      "sourceRefs": [
+        "M1",
+        "H2"
+      ]
     }
   ],
   "reactions": [
+    {
+      "speaker": "merchant",
+      "when": {
+        "all": [
+          {
+            "turn": true,
+            "op": ">=",
+            "value": 4
+          },
+          {
+            "route": "rival_trade",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "text": "세리아에 배가 세 척 이상 몰렸어요. 하역료가 뛰기 전에 한두 척은 다른 항로로 돌리죠!",
+      "mood": "angry",
+      "sourceRefs": [
+        "M1",
+        "H2"
+      ]
+    },
+    {
+      "speaker": "farmer",
+      "when": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 12
+          },
+          {
+            "flag": "estate_exempt"
+          },
+          {
+            "not": {
+              "tax": "peasant",
+              "op": "<=",
+              "value": 1
+            }
+          }
+        ]
+      },
+      "text": "작년 특별 부담금까지 냈습니다. 이번엔 농민세를 가볍게 해 주실 거죠?",
+      "mood": "angry",
+      "sourceRefs": [
+        "M4",
+        "H3"
+      ]
+    },
+    {
+      "speaker": "thinker",
+      "when": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 12
+          },
+          {
+            "flag": "local_review"
+          },
+          {
+            "not": {
+              "building": "printing",
+              "op": ">=",
+              "value": 1
+            }
+          }
+        ]
+      },
+      "text": "함께 살핀 장부를 찍어 나눌 수 있게 인쇄소를 세워 주십시오.",
+      "mood": "neutral",
+      "sourceRefs": [
+        "M4",
+        "H3"
+      ]
+    },
+    {
+      "speaker": "farmer",
+      "when": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 12
+          },
+          {
+            "flag": "estate_pact"
+          },
+          {
+            "not": {
+              "tax": "noble",
+              "op": "==",
+              "value": 0
+            }
+          },
+          {
+            "tax": "peasant",
+            "op": "<=",
+            "value": 1
+          }
+        ]
+      },
+      "text": "영지에서도 세금을 내니 우리도 숨통이 트여요.",
+      "mood": "happy",
+      "sourceRefs": [
+        "M4",
+        "H3"
+      ]
+    },
+    {
+      "speaker": "noble",
+      "when": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 12
+          },
+          {
+            "flag": "estate_pact"
+          },
+          {
+            "tax": "noble",
+            "op": "==",
+            "value": 0
+          }
+        ]
+      },
+      "text": "면세 문서를 돌려주셨군요. 마을 사람들에게는 뭐라고 하시렵니까?",
+      "mood": "happy",
+      "sourceRefs": [
+        "M4",
+        "H3"
+      ]
+    },
+    {
+      "speaker": "thinker",
+      "when": {
+        "all": [
+          {
+            "turn": true,
+            "op": ">=",
+            "value": 11
+          },
+          {
+            "flag": "open_levy"
+          },
+          {
+            "not": {
+              "institution": "parliament",
+              "op": ">=",
+              "value": 3
+            }
+          }
+        ]
+      },
+      "text": "세금에 동의했습니다. 이제 어디에 썼는지도 공개해 주시죠.",
+      "mood": "neutral",
+      "sourceRefs": [
+        "M3",
+        "H3"
+      ]
+    },
+    {
+      "speaker": "farmer",
+      "when": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 11
+          },
+          {
+            "flag": "royal_levy"
+          },
+          {
+            "not": {
+              "tax": "peasant",
+              "op": "<=",
+              "value": 1
+            }
+          }
+        ]
+      },
+      "text": "특별세를 낸 지 얼마나 됐다고요! 농민세를 가볍게 해 주세요.",
+      "mood": "angry",
+      "sourceRefs": [
+        "M2",
+        "M3"
+      ]
+    },
+    {
+      "speaker": "farmer",
+      "when": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 10
+          },
+          {
+            "flag": "local_pact"
+          },
+          {
+            "not": {
+              "route": "baltic",
+              "op": ">=",
+              "value": 1
+            }
+          }
+        ]
+      },
+      "text": "현지 대표와 밀을 함께 사려면 북쪽 곡물 배가 필요해요.",
+      "mood": "neutral",
+      "sourceRefs": [
+        "M3",
+        "H3"
+      ]
+    },
+    {
+      "speaker": "merchant",
+      "when": {
+        "all": [
+          {
+            "turn": true,
+            "op": ">=",
+            "value": 10
+          },
+          {
+            "flag": "port_pact"
+          },
+          {
+            "not": {
+              "tax": "merchant",
+              "op": "<=",
+              "value": 1
+            }
+          }
+        ]
+      },
+      "text": "낮은 세금을 약속하셨잖아요! 다시 내리기 전엔 장사를 못 합니다.",
+      "mood": "angry",
+      "sourceRefs": [
+        "M3",
+        "H3"
+      ]
+    },
+    {
+      "speaker": "merchant",
+      "when": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 10
+          },
+          {
+            "flag": "port_pact"
+          },
+          {
+            "tax": "merchant",
+            "op": "<=",
+            "value": 1
+          },
+          {
+            "route": "rival_trade",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "text": "약속한 세율에 세리아 배까지! 주문서를 받으러 가죠.",
+      "mood": "happy",
+      "sourceRefs": [
+        "M3",
+        "H3"
+      ]
+    },
+    {
+      "speaker": "merchant",
+      "when": {
+        "all": [
+          {
+            "turn": true,
+            "op": "==",
+            "value": 10
+          },
+          {
+            "flag": "sole_trade"
+          },
+          {
+            "not": {
+              "route": "rival_trade",
+              "op": ">=",
+              "value": 1
+            }
+          }
+        ]
+      },
+      "text": "창고에 차가 쌓입니다. 세리아에 배 한 척만 돌려 주십시오!",
+      "mood": "angry",
+      "sourceRefs": [
+        "M3",
+        "H3"
+      ]
+    },
     {
       "speaker": "farmer",
       "when": {
@@ -3485,6 +4833,432 @@
       },
       "text": "일거리는 늘었지만 하루가 참 깁니다.",
       "mood": "neutral"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "rampart",
+      "title": "철벽 국경",
+      "desc": "요새 1곳 이상과 군사력 50 이상을 함께 갖춘다.",
+      "condition": {
+        "all": [
+          {
+            "building": "fort",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "stat": "military",
+            "op": ">=",
+            "value": 50
+          }
+        ]
+      },
+      "history": "유럽의 군사 경쟁이 치열해지면서 군대를 유지할 세금이 더 필요해졌다.",
+      "sourceRefs": [
+        "M2",
+        "H1"
+      ],
+      "icon": "fort"
+    },
+    {
+      "id": "payday",
+      "title": "평화에도 급료는 꼬박",
+      "desc": "상비군 2개 연대 이상을 두고 국고 30만 냥 이상을 남긴다.",
+      "condition": {
+        "all": [
+          {
+            "unit": "regular",
+            "op": ">=",
+            "value": 2
+          },
+          {
+            "stat": "treasury",
+            "op": ">=",
+            "value": 30
+          }
+        ]
+      },
+      "history": "네덜란드는 한정된 인력과 물자를 효율적으로 쓰려고 상비군을 만들었다.",
+      "sourceRefs": [
+        "M2",
+        "H1"
+      ],
+      "icon": "regular"
+    },
+    {
+      "id": "four_seas",
+      "title": "바다의 장부",
+      "desc": "네 항로에 동시에 배를 한 척 이상씩 보낸다.",
+      "condition": {
+        "all": [
+          {
+            "route": "spice",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "route": "silver",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "route": "baltic",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "route": "rival_trade",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "history": "세계 교역망이 넓어지면서 아메리카의 은이 아시아 상품을 사는 데 쓰였다.",
+      "sourceRefs": [
+        "M1",
+        "H2"
+      ],
+      "icon": "ship"
+    },
+    {
+      "id": "cloth",
+      "title": "돛과 베틀",
+      "desc": "매뉴팩처 공방과 조선소를 짓고 경제력 60 이상을 달성한다.",
+      "condition": {
+        "all": [
+          {
+            "building": "manufactory",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "building": "shipyard",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "stat": "economy",
+            "op": ">=",
+            "value": 60
+          }
+        ]
+      },
+      "history": "중상주의를 편 나라들은 국내 산업을 보호하고 수출을 늘리려 했다.",
+      "sourceRefs": [
+        "M2",
+        "H1"
+      ],
+      "icon": "manufactory"
+    },
+    {
+      "id": "lender",
+      "title": "잉글랜드 은행처럼",
+      "desc": "금융가·은행을 짓고 신용 80 이상을 달성한다.",
+      "condition": {
+        "all": [
+          {
+            "building": "bank",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "stat": "credit",
+            "op": ">=",
+            "value": 80
+          }
+        ]
+      },
+      "history": "1694년 설립된 잉글랜드 은행은 정부가 전쟁 자금을 마련하는 데 기여했다.",
+      "sourceRefs": [
+        "M2",
+        "H1",
+        "B"
+      ],
+      "icon": "bank"
+    },
+    {
+      "id": "clear",
+      "title": "빚 없는 왕국",
+      "desc": "마지막 결산에서 국채 잔액 0, 국고 50만 냥 이상을 기록한다.",
+      "condition": {
+        "all": [
+          {
+            "flag": "last_vote"
+          },
+          {
+            "stat": "debt",
+            "op": "==",
+            "value": 0
+          },
+          {
+            "stat": "treasury",
+            "op": ">=",
+            "value": 50
+          }
+        ]
+      },
+      "history": "네덜란드는 낮은 이자로 오래 빌릴 제도를 갖춰 자금을 마련했다.",
+      "sourceRefs": [
+        "H1"
+      ],
+      "icon": "coins"
+    },
+    {
+      "id": "privilege",
+      "title": "면세 문서의 주인",
+      "desc": "마지막 결산 때 귀족·성직자 면세와 징세 청부를 함께 유지한다.",
+      "condition": {
+        "all": [
+          {
+            "flag": "last_vote"
+          },
+          {
+            "tax": "noble",
+            "op": "==",
+            "value": 0
+          },
+          {
+            "institution": "taxFarming",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "history": "프랑스 구제도에서 특권층은 면세 혜택을 누렸고 평민은 세금 부담이 컸다.",
+      "sourceRefs": [
+        "M4",
+        "H3"
+      ],
+      "icon": "palace"
+    },
+    {
+      "id": "accounts",
+      "title": "세금의 행방",
+      "desc": "징세 관청을 세우고 귀족·성직자에게 전면 과세한다.",
+      "condition": {
+        "all": [
+          {
+            "building": "taxoffice",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "tax": "noble",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "history": "유럽 여러 나라는 세금을 꾸준히 걷으려고 관료 조직을 키웠다.",
+      "sourceRefs": [
+        "M2",
+        "H1"
+      ],
+      "icon": "taxoffice"
+    },
+    {
+      "id": "voice",
+      "title": "왕도 한 표인가요?",
+      "desc": "의회 권한 과세 동의권 이상과 권리·참여 60 이상을 함께 달성한다.",
+      "condition": {
+        "all": [
+          {
+            "institution": "parliament",
+            "op": ">=",
+            "value": 2
+          },
+          {
+            "stat": "rights",
+            "op": ">=",
+            "value": 60
+          }
+        ]
+      },
+      "history": "1628년 영국 의회는 권리 청원에서 의회의 동의 없는 과세에 반대했다.",
+      "sourceRefs": [
+        "M3",
+        "H3"
+      ],
+      "icon": "printing"
+    },
+    {
+      "id": "envoy",
+      "title": "열두 턴의 평화",
+      "desc": "전체 게임에서 동맹을 하나 이상 맺고 전쟁 없이 마지막 결산을 마친다.",
+      "condition": {
+        "all": [
+          {
+            "flag": "border_talk"
+          },
+          {
+            "flag": "last_vote"
+          },
+          {
+            "wars": true,
+            "op": "==",
+            "value": 0
+          },
+          {
+            "any": [
+              {
+                "flag": "ally_r1"
+              },
+              {
+                "flag": "ally_r2"
+              },
+              {
+                "flag": "ally_r3"
+              }
+            ]
+          }
+        ]
+      },
+      "history": "유럽 여러 나라는 한 나라가 지나치게 강해지는 것을 막으려고 세력 균형을 추구했다.",
+      "sourceRefs": [
+        "H1"
+      ],
+      "icon": "scroll"
+    },
+    {
+      "id": "bread",
+      "title": "오늘도 빵은 넉넉히",
+      "desc": "곡물 배를 보내고 농민세 가벼움 이하, 주민생활 76 이상을 함께 달성한다.",
+      "condition": {
+        "all": [
+          {
+            "route": "baltic",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "tax": "peasant",
+            "op": "<=",
+            "value": 1
+          },
+          {
+            "stat": "livelihood",
+            "op": ">=",
+            "value": 76
+          }
+        ]
+      },
+      "history": "유럽에 귀금속이 유입되고 물가가 오르면서 같은 돈으로 살 수 있는 양이 줄었다.",
+      "sourceRefs": [
+        "M1"
+      ],
+      "icon": "city"
+    },
+    {
+      "id": "rebuild",
+      "title": "광장에 다시 불이 켜지다",
+      "desc": "패전 이후 전쟁이 없는 해에 정치 안정과 주민생활 모두 50 이상을 기록한다.",
+      "condition": {
+        "all": [
+          {
+            "flag": "warLost"
+          },
+          {
+            "not": {
+              "flag": "atWar"
+            }
+          },
+          {
+            "stat": "stability",
+            "op": ">=",
+            "value": 50
+          },
+          {
+            "stat": "livelihood",
+            "op": ">=",
+            "value": 50
+          }
+        ]
+      },
+      "history": "에스파냐는 아메리카에서 은을 들여왔지만 잦은 전쟁으로 재정이 나빠졌다.",
+      "sourceRefs": [
+        "M1"
+      ],
+      "icon": "city"
+    },
+    {
+      "id": "pact",
+      "title": "약속을 실은 배",
+      "desc": "9턴에 대표와 세율을 협상하고 마지막 결산에 상인세 낮음 이하와 세리아 교역을 함께 유지한다.",
+      "condition": {
+        "all": [
+          {
+            "flag": "port_pact"
+          },
+          {
+            "flag": "last_vote"
+          },
+          {
+            "tax": "merchant",
+            "op": "<=",
+            "value": 1
+          },
+          {
+            "route": "rival_trade",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "history": "영국의 북아메리카 식민지 주민들은 대표를 보내지 못하는 의회의 과세에 항의했다.",
+      "sourceRefs": [
+        "M3",
+        "H3"
+      ],
+      "icon": "shipyard"
+    },
+    {
+      "id": "arrears",
+      "title": "이자가 세입을 삼킨 날",
+      "desc": "이자 위기와 국고 고갈이 겹쳤다. 다음 판에는 원금과 이자를 함께 살펴보자.",
+      "condition": {
+        "all": [
+          {
+            "flag": "debtCrisis"
+          },
+          {
+            "stat": "treasury",
+            "op": "==",
+            "value": 0
+          }
+        ]
+      },
+      "history": "교과서 밖 사례 · 1575년 에스파냐의 펠리페 2세는 채무 지급을 정지했다.",
+      "sourceRefs": [
+        "M1",
+        "P"
+      ],
+      "icon": "coins"
+    },
+    {
+      "id": "spark",
+      "title": "혁명의 불씨",
+      "desc": "주민생활과 정치 안정이 모두 35 이하다. 누구의 부담부터 덜어 줄까?",
+      "condition": {
+        "all": [
+          {
+            "stat": "livelihood",
+            "op": "<=",
+            "value": 35
+          },
+          {
+            "stat": "stability",
+            "op": "<=",
+            "value": 35
+          }
+        ]
+      },
+      "history": "프랑스에서는 불평등한 신분제와 재정난을 배경으로 1789년 삼부회가 열렸다.",
+      "sourceRefs": [
+        "M4",
+        "H3"
+      ],
+      "icon": "swords"
     }
   ]
 }
