@@ -1,0 +1,51 @@
+{
+ "style": "copperplate-watercolor",
+ "portraits": {
+  "clergy": "portraits/clergy.webp",
+  "envoy_r1": "portraits/envoy_r1.webp",
+  "envoy_r2": "portraits/envoy_r2.webp",
+  "farmer": "portraits/farmer.webp",
+  "general": "portraits/general.webp",
+  "king": "portraits/king.webp",
+  "merchant": "portraits/merchant.webp",
+  "noble": "portraits/noble.webp",
+  "queen": "portraits/queen.webp",
+  "thinker": "portraits/thinker.webp",
+  "treasurer": "portraits/treasurer.webp"
+ },
+ "portraitMoods": {},
+ "scenes": {},
+ "map": {},
+ "sprites": {},
+ "icons": {
+  "inst_bureaucracy": "icons/inst_bureaucracy.svg",
+  "inst_mercantilism": "icons/inst_mercantilism.svg",
+  "inst_parliament": "icons/inst_parliament.svg",
+  "inst_privilege": "icons/inst_privilege.svg",
+  "inst_publicDebt": "icons/inst_publicDebt.svg",
+  "inst_standingArmy": "icons/inst_standingArmy.svg",
+  "inst_taxFarming": "icons/inst_taxFarming.svg",
+  "stat_credit": "icons/stat_credit.svg",
+  "stat_debt": "icons/stat_debt.svg",
+  "stat_economy": "icons/stat_economy.svg",
+  "stat_livelihood": "icons/stat_livelihood.svg",
+  "stat_military": "icons/stat_military.svg",
+  "stat_rights": "icons/stat_rights.svg",
+  "stat_stability": "icons/stat_stability.svg",
+  "stat_treasury": "icons/stat_treasury.svg"
+ },
+ "opening": null,
+ "audio": {},
+ "credits": [
+  {
+   "file": "portraits/*.webp, icons/*.svg",
+   "source": "자체 제작 벡터 일러스트(동판화·수채 질감 후처리)",
+   "license": "수업용 자체 제작"
+  },
+  {
+   "file": "지도·건물·부대 그림",
+   "source": "자체 제작 SVG",
+   "license": "수업용 자체 제작"
+  }
+ ]
+}
