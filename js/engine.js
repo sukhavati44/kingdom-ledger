@@ -1,4 +1,4 @@
-// 왕국의 장부 — 게임 엔진 v2 (순수 로직, DOM 없음). 규칙: 00_협의/01_엔진규칙.md + 02_게임플레이_v2.md
+// 왕관의 무게 — 게임 엔진 v2 (순수 로직, DOM 없음). 규칙: 00_협의/01_엔진규칙.md + 02_게임플레이_v2.md
 export const DEFAULT_RULES = {
   incomePerEconomy: 1.2, bureaucracyIncomeBonus: 0.15, taxFarmingYield: 0.85, privilegeLoss: 0.08,
   taxFarmingLivelihood: -1, upkeepPerMilitary: 0.7, standingArmyUpkeep: 1.25, standingArmyDrill: 1,

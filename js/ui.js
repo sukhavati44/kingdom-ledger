@@ -1,4 +1,4 @@
-// 왕국의 장부 — 화면 진행 v2: 연초 보고 → 국정 지도 → 정치·외교 결정 → 연말 정산 → 역사 비교
+// 왕관의 무게 — 화면 진행 v2: 연초 보고 → 국정 지도 → 정치·외교 결정 → 연말 정산 → 역사 비교
 import * as E from './engine.js';
 import { drawMap, spriteHTML, provAt, PROV, ANIM_SPRITE, svgPoint } from './map.js';
 import { sfx, setSfx } from './sfx.js';
@@ -99,7 +99,7 @@ function showTitle() {
   $('#topbar').hidden = true; $('#stats').hidden = true; renderTop.prev = null;
   const titleImg = asset(AS.scenes?.throne || AS.scenes?.port);
   main.innerHTML = `<section class="title-screen">
-    <div class="title-art" style="${titleImg ? `background-image:url('${esc(titleImg)}')` : ''}">${titleImg ? '' : '<svg class="map title-map" aria-hidden="true"></svg>'}<div class="crest"><p>16~18세기 유럽 · 재정·군사 국가</p><h1>왕국의 장부</h1><p>강한 국가는 좋은 국가인가?</p></div></div>
+    <div class="title-art" style="${titleImg ? `background-image:url('${esc(titleImg)}')` : ''}">${titleImg ? '' : '<svg class="map title-map" aria-hidden="true"></svg>'}<div class="crest"><p>16~18세기 유럽 · 재정·군사 국가</p><h1>왕관의 무게</h1><p>강한 국가는 좋은 국가인가?</p></div></div>
     <div class="title-menu">
       ${st && !st.ended ? `<button class="btn gold" data-go="continue">이어하기 (${Math.min(st.turnIdx + 1, order().length)}/${order().length}턴)</button>` : ''}
       <button class="btn" data-go="new">새 왕국 시작 (오프닝부터)</button>
@@ -538,7 +538,7 @@ function showEnding() {
 }
 function reportText(end) {
   const fq = SC.finalQuestion || {}, L = [];
-  L.push('왕국의 장부 — 최종 경영 보고서', `작성 시각: ${new Date().toLocaleString('ko-KR')}`, '※ 루메르는 가상 왕국이며 수치는 교육용 모형이다.', '');
+  L.push('왕관의 무게 — 최종 경영 보고서', `작성 시각: ${new Date().toLocaleString('ko-KR')}`, '※ 루메르는 가상 왕국이며 수치는 교육용 모형이다.', '');
   L.push(`[결말] ${end.title}`, end.text, '', '[지표별 평가]');
   for (const [k, s] of Object.entries(SC.stats)) L.push(`- ${s.label}: ${st.stats[k]}${(k === 'treasury' || k === 'debt') ? (s.unit || '') : ''} (${E.band(SC, k, st.stats[k])})`);
   L.push('', '[국가 제도]'); for (const [k, i] of Object.entries(SC.institutions || {})) L.push(`- ${i.label}: ${i.levels?.[st.inst[k]] ?? st.inst[k]}`);
@@ -560,7 +560,7 @@ function showReport(end) {
     try { await navigator.clipboard.writeText(txt); $('#cpmsg').textContent = '복사했습니다. 학급 게시판이나 과제 칸에 붙여 넣으세요.'; }
     catch { const r = document.createRange(); r.selectNodeContents($('.report')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('#cpmsg').textContent = '자동 복사가 막혀 내용을 선택해 두었습니다. Ctrl+C(길게 눌러 복사)로 복사하세요.'; }
   };
-  $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/plain;charset=utf-8' })); a.download = '왕국의장부_경영보고서.txt'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+  $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/plain;charset=utf-8' })); a.download = '왕관의무게_경영보고서.txt'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
   $('#pr').onclick = () => print();
   $('#rep').scrollIntoView({ behavior: 'smooth' });
 }
@@ -650,6 +650,7 @@ function playOpening(done) {
     else el.style.background = `radial-gradient(ellipse at ${30 + i * 9}% 40%, #6B5A3E 0%, #1E1B17 70%)`;
     stageEl.append(el); requestAnimationFrame(() => el.classList.add('on'));
     [...stageEl.children].slice(0, -2).forEach(x => x.remove());
+    if (i === shots.length - 1) el.insertAdjacentHTML('beforeend', '<div class="op-title"><b>왕관의 무게</b><span>강한 국가는 좋은 국가인가?</span></div>');
     cap.textContent = s.caption || '';
     if (s.sfx) { if (/\.(mp3|ogg|wav)$/.test(s.sfx)) playFile(s.sfx); else sfx(s.sfx); }
     opTimer = setTimeout(next, (s.dur || 6) * 1000);

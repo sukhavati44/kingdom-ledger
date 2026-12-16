@@ -1,4 +1,4 @@
-/* 왕국의 장부 — 화면 스타일. 팔레트는 :root 변수만 바꾸면 전체 반영 */
+/* 왕관의 무게 — 화면 스타일. 팔레트는 :root 변수만 바꾸면 전체 반영 */
 :root {
   --paper: #F7F4EE; --paper-2: #ECE5D5; --surface: #FFFDF9; --ink: #161D29; --ink-2: #364152; --ink-3: #4D5868;
   --navy: #1E4E6D; --navy-d: #15384F; --terra: #A93F26; --terra-d: #8E361F; --olive: #4D5C30; --ochre: #7A5C1D; --gold: #B8913A;
@@ -365,3 +365,10 @@ body.demo .ctrl .tabpanel { max-height: none; }
 
 .cprev { margin-top: 8px; font-size: var(--fs-small); } .cprev p { margin: 2px 0; }
 .mini-goal { margin: 0; font-size: var(--fs-small); }
+
+/* 오프닝 마지막 컷 제목 */
+.op-title { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 45% at center, rgba(22,29,41,.82) 0%, rgba(22,29,41,.55) 55%, transparent 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4em; color: #FFFDF9; text-shadow: 0 2px 12px rgba(0,0,0,.75); animation: op-title-in 1.6s ease-out both; pointer-events: none; }
+.op-title b { font-family: var(--serif); font-size: clamp(2.2rem, 7vw, 4.6rem); letter-spacing: .08em; }
+.op-title span { font-size: clamp(1rem, 2.6vw, 1.5rem); }
+@keyframes op-title-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .op-title { animation: none; } }
