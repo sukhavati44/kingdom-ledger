@@ -358,3 +358,10 @@ body.demo .ctrl .tabpanel { max-height: none; }
 @keyframes drift { from { transform: scale(1.1) translate(2%, 1%); } to { transform: scale(1.25) translate(-3%, -2%); } }
 
 .op-shot .map.op-map { aspect-ratio: auto; position: absolute; inset: 0; width: 100%; height: 100%; filter: sepia(.25) contrast(1.05); }
+
+.quest { background: #FBF6E9; border: 2px dashed var(--ochre); border-radius: 10px; padding: 8px 12px; }
+.quest ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2px 12px; font-size: var(--fs-small); }
+.quest li.ok { color: var(--good); font-weight: 700; } .quest p { margin: 4px 0 0; }
+
+.cprev { margin-top: 8px; font-size: var(--fs-small); } .cprev p { margin: 2px 0; }
+.mini-goal { margin: 0; font-size: var(--fs-small); }

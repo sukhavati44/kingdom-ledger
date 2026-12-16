@@ -279,7 +279,8 @@ export function applyChoice(sc, st, ev, choice) {
   setFlags(st, choice.flags);
   for (const d of choice.delayed || []) { st.delayed.push({ due: st.turnIdx + d.after, effects: d.effects, note: d.note, src: ev.id }); notes.push({ kind: 'delayed', after: d.after, note: d.note }); }
   if (!st.firedEvents.includes(ev.id)) st.firedEvents.push(ev.id);
-  st.log.push({ turn: st.turnIdx, event: ev.id, title: ev.title, choice: choice.id, label: choice.label });
+  const taxNote = Object.entries(choice.tax || {}).map(([k, v]) => { const t = byId(sc.taxes, k); return `${t?.label || k} ${t?.levels?.[v] ?? v}`; }).join(', ');
+  st.log.push({ turn: st.turnIdx, event: ev.id, title: ev.title, choice: choice.id, label: choice.label + (taxNote ? ` (세율 확정: ${taxNote})` : '') });
   clamp(sc, st);
   return { notes };
 }
@@ -318,8 +319,9 @@ export function upkeepOf(sc, st) {
   return Math.round(st.stats.military * r.upkeepPerMilitary * ((st.inst.standingArmy || 0) > 0 ? r.standingArmyUpkeep : 1));
 }
 // 연말 정산 미리보기: 복제본에서 실제 정산을 돌리되 난수 사건·전쟁·교역 손실·주변국 변화는 뺀다
-export function preview(sc, st) {
+export function preview(sc, st, choices = []) {
   const c = structuredClone(st); c._preview = true;
+  for (const { ev, choice } of choices) applyChoice(sc, c, ev, choice);
   const before = c.stats.treasury, spend = Math.min(budgetTotal(st), Math.max(0, st.stats.treasury));
   const res = endTurn(sc, c, []);
   const f = res.fin;
@@ -451,8 +453,9 @@ export function checkAchievements(sc, st) {
 export function reactions(sc, st, n = 3) {
   const rand = rng(st.rngState + st.turnIdx);
   const hits = (sc.reactions || []).filter(x => evalCond(x.when, st));
+  const pri = x => (x.priority || 0) + (JSON.stringify(x.when || {}).includes('"flag"') ? 1 : 0); // 약속·사건 대사 우선
   const seen = new Set(), out = [];
-  for (const x of hits.sort(() => rand() - .5)) { if (seen.has(x.speaker)) continue; seen.add(x.speaker); out.push(x); if (out.length >= n) break; }
+  for (const x of hits.map(x => [x, pri(x) + rand() * .5]).sort((a, b) => b[1] - a[1]).map(a => a[0])) { if (seen.has(x.speaker)) continue; seen.add(x.speaker); out.push(x); if (out.length >= n) break; }
   return out;
 }
 

@@ -185,6 +185,7 @@ function viewMap() {
       <div class="ledger" id="ledger" aria-live="polite"></div>
       <div class="tabs" role="tablist">${TABS.map(([id, l]) => `<button role="tab" id="tab-${id}" data-tab="${id}" aria-selected="${st.tab === id}" aria-controls="tp">${l}</button>`).join('')}</div>
       <div class="tabpanel" id="tp" role="tabpanel"></div>
+      ${(() => { const g = st.turnEvents.map(evById).find(e => e.goal); return g ? `<p class="goal mini-goal"><b>이번 해 과제</b> ${esc(g.goal)}${g.goalReward ? ` <span class="amt">보상: ${esc(effText(g.goalReward))}</span>` : ''}</p>` : ''; })()}
       <div class="btnrow end"><button class="btn gold" id="endyear">${decisionsLeft().length ? '어전 회의로 ▶' : '한 해 마치기 ▶'}</button></div>
     </aside></div><div id="toast" class="toast" role="status"></div>`;
   refreshMap(); refreshPanel(); centerMap();
@@ -201,6 +202,20 @@ function refreshMap(extra = {}) {
   $('#ledger').innerHTML = `<div class="coins">${spriteHTML(AS, 'coins', 34)}<div><b>${st.stats.treasury}</b><small>만 냥 국고</small></div></div>
     <div class="flow" title="연말 예상 (전쟁·돌발 사건 제외)"><span class="up">세입 +${pv.rev.total}</span><span class="down">군·시설 유지 −${pv.upkeep}</span><span class="down">이자 −${pv.interest} (${(pv.rate * 100).toFixed(1)}%)</span>${pv.spend ? `<span class="down">예산 집행 −${pv.spend}</span>` : ''}${pv.borrowed ? `<span class="down">부족분 급차입 ${pv.borrowed}</span>` : ''}<span class="${pv.borrowed ? 'down' : 'up'}"><b>연말 예상 국고 ${pv.endTreasury}</b></span></div>
     ${danger.length ? `<p class="warnline">⚠ 전쟁 위험: ${danger.map(t => `${esc(rivalName(t.id))}(${t.level === 3 ? '매우 높음' : '높음'})`).join(', ')} — 국경 방어를 늘리거나 외교로 풀어 보세요.</p>` : ''}`;
+  const firstYear = st.turnIdx === 0 || (st.chapterMode && order().findIndex(o => o.chapter === st.chapterMode) === st.turnIdx);
+  if (firstYear && !st.tutorialDone) {
+    const j = (st.turnJournal || []).join(' ');
+    const steps = [
+      ['세금 저울을 움직여 보기 (세금 탭)', (SC.taxes || []).some(t => (st.taxStart?.[t.id] ?? st.tax[t.id]) !== st.tax[t.id])],
+      ['항로에 배를 보내 보기 (교역 탭)', (SC.routes || []).some(r => (st.routeStart?.[r.id] || 0) !== (st.routes[r.id] || 0))],
+      ['지방을 눌러 시설 짓기 (건설 탭)', /완공/.test(j)],
+      ['연대 깃발을 끌어 국경에 배치하기', /진군|이동/.test(j)],
+    ];
+    const done = steps.filter(s => s[1]).length;
+    $('#quest') ? null : $('#reacts').insertAdjacentHTML('beforebegin', '<div id="quest" class="quest" aria-live="polite"></div>');
+    $('#quest').innerHTML = `<b>첫 해 길잡이 ${done}/${steps.length}</b><ol>${steps.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${t}</li>`).join('')}</ol>${done === steps.length ? '<p>좋습니다! 오른쪽 아래 <b>한 해 마치기</b>로 결과를 확인하세요.</p>' : ''}`;
+    if (done === steps.length && !st.questFanfare) { st.questFanfare = true; sfx('fanfare'); }
+  } else $('#quest')?.remove();
   const rs = E.reactions(SC, st, 3);
   $('#reacts').innerHTML = rs.map(r => { const c = SC.characters?.[r.speaker] || {}; return `<div class="react ${esc(r.mood || '')}">${portrait(r.speaker, r.mood)}<div><b>${esc(c.name || '')}</b> <span class="hint">${esc(c.role || '')}</span><p>${esc(r.text)}</p></div></div>`; }).join('');
 }
@@ -285,7 +300,7 @@ function panelTrade() {
   const free = st.ships - E.shipsAssigned(st), hasYard = E.buildingCount(st, 'shipyard') > 0;
   return `<p>${spriteHTML(AS, 'ship', 28)} 배 <b>${st.ships}</b>척 (남은 배 ${free}) <button class="btn" data-do="ship" ${hasYard ? '' : 'aria-disabled="true"'}>배 건조 (${E.R(SC).shipCost})</button>${hasYard ? '' : '<br><small class="why">항구도시에 조선소를 지으면 배를 만들 수 있다</small>'}</p>
     <ul class="routes">${(SC.routes || []).map(r => { const n = st.routes[r.id] || 0, locked = r.requires && !E.policyAllowed({ requires: r.requires }, st);
-      return `<li><div><b>${esc(r.label)}</b> <span class="amt">배당 +${r.perShip}</span> <small>위험 ${Math.round((r.risk || 0) * 100)}%</small><br><small>${esc([effText(r.perTurn, '/턴'), r.delayed ? '시차: ' + r.delayed.note : '', r.rival ? wa(rivalName(r.rival)) + ' 관계 개선' : '', locked ? '잠김: ' + E.reqText(SC, r.requires) : ''].filter(Boolean).join(' · '))}</small></div>
+      return `<li><div><b>${esc(r.label)}</b> <span class="amt">배당 +${r.perShip}</span> <small>배 손실 위험 ${Math.round((r.risk || 0) * 100)}%</small><br><small>${esc([r.note || '', effText(r.perTurn, '/턴'), r.delayed ? '시차: ' + r.delayed.note : '', r.rival ? wa(rivalName(r.rival)) + ' 관계 개선' : '', locked ? '잠김: ' + E.reqText(SC, r.requires) : ''].filter(Boolean).join(' · '))}</small></div>
       <div class="stepper"><button class="mini" data-ship="${r.id}" data-d="-1" aria-label="${esc(r.label)} 배 빼기">−</button><b>${n}</b><button class="mini" data-ship="${r.id}" data-d="1" aria-label="${esc(r.label)} 배 보내기">＋</button></div></li>`; }).join('')}</ul>
     <p class="hint">배는 해마다 항로를 오가며 배당을 가져온다. 먼 항로일수록 이익과 위험이 크다.</p>`;
 }
@@ -329,7 +344,7 @@ function onPanelClick(e) {
 }
 function onPanelInput(e) {
   const t = e.target;
-  if (t.dataset.tax) { const why = E.setTax(SC, st, t.dataset.tax, +t.value); if (why) { toast(why, true); t.value = st.tax[t.dataset.tax]; } else { sfx('coin'); } refreshMap(); const pos = t.id; refreshPanel(); $('#' + pos)?.focus(); save(); }
+  if (t.dataset.tax) { const why = E.setTax(SC, st, t.dataset.tax, +t.value); if (why) { toast(why, true); t.value = st.tax[t.dataset.tax]; } else { sfx('coin'); renderTop(); checkAch(); } refreshMap(); const pos = t.id; refreshPanel(); $('#' + pos)?.focus(); save(); }
   if (t.dataset.bud) { E.setBudget(SC, st, t.dataset.bud, +t.value); t.previousElementSibling.querySelector('.amt').textContent = t.value; refreshMap(); save(); }
   if (t.id === 'bond') { st.bondDraft = +t.value; $('#bondv').textContent = t.value; }
 }
@@ -395,7 +410,12 @@ function viewDecide() {
     <div class="choices" role="group" aria-label="선택지">${ev.choices.map(c => `<button type="button" class="choice" data-c="${esc(c.id)}" aria-pressed="false"><b>${esc(c.label)}</b><span>${esc(c.desc || '')}</span></button>`).join('')}</div>
     <div class="btnrow"><button class="btn ghost" id="back">◀ 지도로 돌아가기</button><button class="btn gold" id="confirm" disabled>결정하기 ▶</button></div></div>`;
   let sel = null;
-  stage.querySelector('.choices').onclick = e => { const c = e.target.closest('[data-c]'); if (!c) return; sel = c.dataset.c; sfx('click'); stage.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', String(b === c))); $('#confirm').disabled = false; };
+  stage.querySelector('.choices').insertAdjacentHTML('afterend', '<div id="cprev" class="cprev" aria-live="polite"></div>');
+  stage.querySelector('.choices').onclick = e => { const c = e.target.closest('[data-c]'); if (!c) return; sel = c.dataset.c; sfx('click'); stage.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', String(b === c))); $('#confirm').disabled = false;
+    const ch = ev.choices.find(x => x.id === sel), done = st.picks.map(p => { const e2 = evById(p.ev); return { ev: e2, choice: e2.choices.find(x => x.id === p.choice) }; });
+    const tx = Object.entries(ch.tax || {}).map(([k, v]) => { const t = SC.taxes.find(x => x.id === k); return `${t?.label || k}: ${t?.levels?.[st.tax[k]] ?? st.tax[k]} → <b>${t?.levels?.[v] ?? v}</b>`; });
+    const pv = E.preview(SC, st, [...done, { ev, choice: ch }]);
+    $('#cprev').innerHTML = `${tx.length ? `<p>세율 변경: ${tx.join(', ')}</p>` : ''}<p>이 결정을 반영한 연말 예상 국고 <b>${pv.endTreasury}</b> <small>(전쟁·돌발 사건 제외)</small></p>`; };
   $('#back').onclick = () => go('map');
   $('#confirm').onclick = () => { st.picks.push({ ev: ev.id, choice: sel }); sfx('paper'); if (decisionsLeft().length) viewDecide(); else finishYear(); };
 }
@@ -409,11 +429,18 @@ function summarizeMap() {
   if (j.length) st.log.push({ turn: st.turnIdx, event: 'map', title: '국정 지도', label: j.join(' / ') });
 }
 function finishYear() {
-  summarizeMap();
+  summarizeMap(); if (st.questFanfare || st.turnIdx > 0) st.tutorialDone = true;
   const picks = st.turnEvents.map(evById).map(ev => { const p = st.picks.find(x => x.ev === ev.id); return { ev, choice: p ? ev.choices.find(c => c.id === p.choice) : null }; });
   const goalEv = st.turnEvents.map(evById).find(e => e.goalCheck);
   st.turnResult = E.playTurn(SC, st, picks, {}, null, st.preStats);
-  if (goalEv) { st.goalResult = E.evalCond(goalEv.goalCheck, st); if (st.goalResult && goalEv.goalReward) { E.applyEffects(SC, st, goalEv.goalReward); for (const [k, v] of Object.entries(goalEv.goalReward)) st.turnResult.deltas[k] = (st.turnResult.deltas[k] || 0) + v; } }
+  if (goalEv) {
+    st.goalResult = E.evalCond(goalEv.goalCheck, st);
+    if (st.goalResult && goalEv.goalReward) {
+      E.applyEffects(SC, st, goalEv.goalReward);
+      const d = {}; for (const k of Object.keys(st.stats)) { const v = st.stats[k] - st.preStats[k]; if (v) d[k] = v; }
+      st.turnResult.deltas = d; st.hist[st.hist.length - 1] = { ...st.stats };
+    }
+  }
   checkAch();
   go('settle');
 }
@@ -495,7 +522,7 @@ function showEnding() {
     <h3>국가 제도</h3><p>${Object.entries(SC.institutions || {}).map(([k, i]) => `${esc(i.label)}: ${esc(i.levels?.[st.inst[k]] ?? st.inst[k])}`).join(' · ')}</p>
     <h3>나의 통치 연대기</h3><ol class="timeline">${st.log.map(l => `<li>${l.turn + 1}턴 「${esc(l.title)}」 — ${esc(l.label)}</li>`).join('')}</ol>
     ${others.length ? `<p class="hint">다른 길로 갔다면 만날 수 있었던 결말: ${others.join(' · ')}</p>` : ''}
-    ${(SC.achievements || []).length ? `<h3>이번 판 업적 ${(st.achievements || []).length}개 · 이 기기에서 모은 업적 ${trophies().length}/${SC.achievements.length}</h3><div class="achgrid">${SC.achievements.map(a => { const now = (st.achievements || []).includes(a.id), ever = trophies().includes(a.id); return `<div class="achcard ${now ? 'now' : ever ? 'ever' : 'locked'}">${spriteHTML(AS, a.icon || 'scroll', 36)}<div><b>${ever || now ? esc(a.title) : '???'}</b><small>${ever || now ? esc(a.desc || '') : '아직 얻지 못한 업적'}</small>${now && a.history ? `<small class="ahist">실제 역사: ${esc(a.history)}</small>` : ''}</div></div>`; }).join('')}</div>` : ''}</div>
+    ${(SC.achievements || []).length ? `<h3>이번 판 업적 ${(st.achievements || []).length}개 · 이 기기에서 모은 업적 ${trophies().length}/${SC.achievements.length}</h3>${(() => { const lk = SC.achievements.filter(a => !trophies().includes(a.id) && !(st.achievements || []).includes(a.id)); const h = lk[Math.floor(Math.random() * lk.length)]; return h ? `<p class="goal"><b>다음 판 도전</b> ${esc(h.hint || h.desc || '')}</p>` : ''; })()}<div class="achgrid">${SC.achievements.map(a => { const now = (st.achievements || []).includes(a.id), ever = trophies().includes(a.id); return `<div class="achcard ${now ? 'now' : ever ? 'ever' : 'locked'}">${spriteHTML(AS, a.icon || 'scroll', 36)}<div><b>${ever || now ? esc(a.title) : '???'}</b><small>${ever || now ? esc(a.desc || '') : '아직 얻지 못한 업적'}</small>${now && a.history ? `<small class="ahist">실제 역사: ${esc(a.history)}</small>` : ''}</div></div>`; }).join('')}</div>` : ''}</div>
   <div class="panel wide"><span class="kicker k-con">마지막 질문</span><h1>${esc(fq.prompt)}</h1>${fq.guide ? `<p>${linkTerms(fq.guide)}</p>` : ''}
     <fieldset class="plain"><legend class="pol-label">내 판단의 근거를 고르세요 (여러 개)</legend><div class="evidence">${(fq.evidenceOptions || []).map((o, i) => `<label><input type="checkbox" data-ev="${i}" ${fin.picks.includes(i) ? 'checked' : ''}><span>${esc(typeof o === 'string' ? o : o.text)}</span></label>`).join('')}</div></fieldset>
     <label class="pol-label" for="judge">나의 판단 (내 왕국의 결과와 실제 역사 근거를 함께 쓰세요. 이름 등 개인정보는 쓰지 마세요)</label>
