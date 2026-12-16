@@ -15,8 +15,34 @@
  },
  "portraitMoods": {},
  "scenes": {},
- "map": {},
- "sprites": {},
+ "map": {
+  "base": "map/base.webp"
+ },
+ "sprites": {
+  "bank": "sprites/bank.webp",
+  "city": "sprites/city.webp",
+  "coins": "sprites/coins.webp",
+  "famine": "sprites/famine.webp",
+  "fire": "sprites/fire.webp",
+  "fort": "sprites/fort.webp",
+  "manufactory": "sprites/manufactory.webp",
+  "merc": "sprites/merc.webp",
+  "palace": "sprites/palace.webp",
+  "pirate": "sprites/pirate.webp",
+  "plague": "sprites/plague.webp",
+  "printing": "sprites/printing.webp",
+  "regular": "sprites/regular.webp",
+  "riot": "sprites/riot.webp",
+  "rivalArmy": "sprites/rivalArmy.webp",
+  "scroll": "sprites/scroll.webp",
+  "ship": "sprites/ship.webp",
+  "shipyard": "sprites/shipyard.webp",
+  "silverFleet": "sprites/silverFleet.webp",
+  "swords": "sprites/swords.webp",
+  "taxoffice": "sprites/taxoffice.webp",
+  "town": "sprites/town.webp",
+  "village": "sprites/village.webp"
+ },
  "icons": {
   "inst_bureaucracy": "icons/inst_bureaucracy.svg",
   "inst_mercantilism": "icons/inst_mercantilism.svg",
@@ -43,8 +69,18 @@
    "license": "수업용 자체 제작"
   },
   {
-   "file": "지도·건물·부대 그림",
-   "source": "자체 제작 SVG",
+   "file": "map/base.webp",
+   "source": "자체 제작 가상 왕국 고지도 일러스트(동판화·수채 질감 후처리)",
+   "license": "수업용 자체 제작"
+  },
+  {
+   "file": "sprites/ship.webp, sprites/pirate.webp, sprites/silverFleet.webp, sprites/rivalArmy.webp, sprites/fire.webp",
+   "source": "기존 수업용 2D 에셋(범선·모리온 투구·불꽃 도상) 변형·동판화 수채 가공",
+   "license": "수업용 내부 에셋 활용"
+  },
+  {
+   "file": "sprites/*.webp (나머지 18종)",
+   "source": "자체 제작 벡터 일러스트(동판화·수채 질감 후처리)",
    "license": "수업용 자체 제작"
   }
  ]
