@@ -203,7 +203,7 @@ function refreshMap(extra = {}) {
   const pv = E.preview(SC, st), th = E.threats(SC, st), danger = th.filter(t => t.level >= 2);
   $('#ledger').innerHTML = `<div class="coins">${spriteHTML(AS, 'coins', 34)}<div><b>${st.stats.treasury}</b><small>만 냥 국고</small></div></div>
     <div class="flow" title="연말 예상 (전쟁·돌발 사건 제외)"><span class="up">세입 +${pv.rev.total}</span><span class="down">군·시설 유지 −${pv.upkeep}</span><span class="down">이자 −${pv.interest} (${(pv.rate * 100).toFixed(1)}%)</span>${pv.spend ? `<span class="down">예산 집행 −${pv.spend}</span>` : ''}${pv.borrowed ? `<span class="down">부족분 급차입 ${pv.borrowed}</span>` : ''}<span class="${pv.borrowed ? 'down' : 'up'}"><b>연말 예상 국고 ${pv.endTreasury}</b></span></div>
-    ${st.campaign ? `<p class="warnline">⚔ 출정 예정: ${esc(rivalName(st.campaign))} — 연말에 전비 ${E.R(SC).warCost} (위 예상에 빠짐). 외교 탭에서 취소할 수 있다.</p>` : ''}
+    ${st.campaign ? `<p class="warnline">⚔ 출정 예정: ${esc(rivalName(st.campaign))} — 연말에 전비·보급 ${E.campaignOdds(SC, st, st.campaign).cost} (위 예상에 빠짐). 외교 탭에서 취소할 수 있다.</p>` : ''}
     ${danger.length ? `<p class="warnline">⚠ 전쟁 위험: ${danger.map(t => `${esc(rivalName(t.id))}(${t.level === 3 ? '매우 높음' : '높음'})`).join(', ')} — 국경 방어를 늘리거나 외교로 풀어 보세요.</p>` : ''}`;
   const firstYear = st.turnIdx === 0 || (st.chapterMode && order().findIndex(o => o.chapter === st.chapterMode) === st.turnIdx);
   if (firstYear && !st.tutorialDone) {
@@ -322,7 +322,7 @@ function panelDiplo() {
 }
 function campRow(r) {
   const why = E.canCampaign(SC, st, r.id), on = st.campaign === r.id, o = E.campaignOdds(SC, st, r.id), bp = PROV[E.borderOf(r.id)]?.name || '';
-  return `<div class="camp"><button class="btn ${on ? 'gold' : 'war'}" data-camp="${r.id}" ${why && !on ? 'aria-disabled="true"' : ''}>${on ? '출정 취소' : '⚔ 출정'}</button><small>${on ? `연말에 ${esc(bp)}에서 진군 · ` : `${esc(bp)}에서 출발 · `}우리 공격 <b>${o.mine}</b> 대 상대 수비 <b>${o.theirs}</b> · 전비 ${E.R(SC).warCost}<br>지금 예상 전력이다. 연말 훈련·상대 증강·운에 따라 달라진다. 국경을 넘는 연대는 강한 순으로 ${E.R(SC).campaignMaxUnits}개까지, 나머지는 전국 군사력으로 보탠다. 출정 중에도 다른 나라가 쳐들어올 수 있다.${why && !on ? `<br><span class="why">${esc(why)}</span>` : ''}</small></div>`;
+  return `<div class="camp"><button class="btn ${on ? 'gold' : 'war'}" data-camp="${r.id}" ${why && !on ? 'aria-disabled="true"' : ''}>${on ? '출정 취소' : '⚔ 출정'}</button><small>${on ? `연말에 ${esc(bp)}에서 진군 · ` : `${esc(bp)}에서 출발 · `}우리 공격 <b>${o.mine}</b> 대 상대 수비 <b>${o.theirs}</b> · 전비 ${E.R(SC).warCost} + 보급 ${E.R(SC).supplyPerUnit}×${o.units} = <b>${o.cost}</b>${o.short ? `<br><span class="why">국고가 ${o.cost}보다 적어 보급이 끊긴다: 공격 전력이 더 줄어든다</span>` : ''}<br>공격하는 쪽은 보급선이 길어 전력이 ${Math.round(E.R(SC).supplyFactor * 100)}%만 발휘된다. 지금 예상 전력이다. 연말 훈련·상대 증강·운에 따라 달라진다. 국경을 넘는 연대는 강한 순으로 ${E.R(SC).campaignMaxUnits}개까지, 나머지는 전국 군사력으로 보탠다. 출정 중에도 다른 나라가 쳐들어올 수 있다.${why && !on ? `<br><span class="why">${esc(why)}</span>` : ''}</small></div>`;
 }
 function refreshPanel() {
   const tp = $('#tp'); if (!tp) return;
@@ -484,8 +484,8 @@ function viewSettle() {
   for (const n of r.notes || []) {
     if (n.kind === 'war') { markers.push({ prov: n.prov, sprite: 'swords', label: n.won ? '승전' : '패전' }); const R_ = E.R(SC), borrow = n.borrowed ? ` 전비가 모자라 국채가 ${n.borrowed}만 냥 늘었다.` : '';
       if (n.offense) items.push({ s: 'battle', cls: 'alert', html: `<b>출정! · ${n.won ? '승전' : '패전'}</b> 우리 군대가 ${esc(PROV[n.prov]?.name || '')}에서 ${esc(ro(rivalName(n.rival)))} 쳐들어갔다. ${n.won
-        ? `전비 −${n.cost}만 냥 · 배상금 +${n.indemnity}만 냥 (차액 ${n.indemnity - n.cost >= 0 ? '+' : '−'}${Math.abs(n.indemnity - n.cost)}만 냥) · 주민생활 −4 · 상대국과 다음 ${R_.armisticeTurns}턴 휴전. 다른 나라들은 우리를 더 경계한다(관계 각각 −6).`
-        : `전비 −${n.cost}만 냥 · 연대 1개 손실 · 경제력 −6 · 정치 안정 −10 · 주민생활 −9 · 상대국과 다음 ${R_.armisticeTurns}턴 휴전.`}${borrow}` }); else items.push({ s: 'battle', cls: 'alert', html: `<b>전쟁!</b> ${esc(rivalName(n.rival))}의 군대가 ${esc(ro(PROV[n.prov]?.name || ''))} 쳐들어왔다. ${n.won ? '막아 냈지만 전비와 희생이 컸다.' : '패했다. 경제와 민심이 크게 흔들렸다.'} 전비 −${n.cost ?? R_.warCost}만 냥.${borrow}` }); }
+        ? `전비·보급 −${n.cost}만 냥 · 배상금 +${n.indemnity}만 냥 (차액 ${n.indemnity - n.cost >= 0 ? '+' : '−'}${Math.abs(n.indemnity - n.cost)}만 냥) · 주민생활 −4 · 상대국과 다음 ${R_.armisticeTurns}턴 휴전. 다른 나라들은 우리를 더 경계한다(관계 각각 −6).`
+        : `전비·보급 −${n.cost}만 냥 · 연대 1개 손실 · 경제력 −6 · 정치 안정 −10 · 주민생활 −9 · 상대국과 다음 ${R_.armisticeTurns}턴 휴전.`}${n.short ? ' 보급이 끊겨 제 힘을 다 쓰지 못했다.' : ''}${borrow}` }); else items.push({ s: 'battle', cls: 'alert', html: `<b>전쟁!</b> ${esc(rivalName(n.rival))}의 군대가 ${esc(ro(PROV[n.prov]?.name || ''))} 쳐들어왔다. ${n.won ? '막아 냈지만 전비와 희생이 컸다.' : '패했다. 경제와 민심이 크게 흔들렸다.'} 전비 −${n.cost ?? R_.warCost}만 냥.${borrow}` }); }
     if (n.kind === 'campaignOff') items.push({ s: 'fail', cls: 'alert', html: `${esc(rivalName(n.rival))} 출정이 무산됐다: ${esc(n.why)}` });
     if (n.kind === 'incident') { const prov = n.prov || INC_PROV[n.anim] || 'capital'; markers.push({ prov, sprite: ANIM_SPRITE[n.anim] || 'scroll', label: n.label }); items.push({ s: 'alarm', cls: 'alert', html: `<b>돌발 · ${esc(n.label)}</b> ${linkTerms(n.text || '')}` }); }
     if (n.kind === 'deficit') items.push({ s: 'alarm', cls: 'alert', html: `국고가 바닥나 <b>${n.amount}만 냥</b>을 비싼 이자로 급히 빌렸다. 신용 하락.` });
@@ -495,6 +495,7 @@ function viewSettle() {
     if (n.kind === 'delayedHit') items.push({ s: 'paper', html: `지난 선택의 결과: ${esc(n.note || '')}` });
     if (n.kind === 'delayed') items.push({ s: 'paper', html: `<small>${n.after}턴 뒤 예고: ${esc(n.note || '')}</small>` });
   }
+  if ((r.notes || []).filter(n => n.kind === 'war').length >= 2) items.push({ s: 'alarm', cls: 'alert', html: '<b>양면 전쟁!</b> 한 해에 두 곳에서 싸웠다. 전비가 겹치고 국경 방어가 나뉘었다.' });
   for (const x of r.rivals || []) { const b = r.rivalBefore?.find(y => y.id === x.id); if (!b) continue; const dm = x.military - b.military, nm = rivalName(x.id), p = st.rivals.find(y => y.id === x.id);
     if (dm >= 3) items.push({ s: 'drum', html: `${esc(nm)}이(가) 군대를 늘렸다 <b class="down">군 +${dm}</b> <small>${st.stats.military > b.military ? '— 우리의 군비에 맞선 군비 경쟁' : ''}</small>` });
     else if (p && p.relation >= 30 && dm <= 1) items.push({ s: 'bell', html: `${esc(nm)}의 사절이 우호를 전해 왔다.` }); }
