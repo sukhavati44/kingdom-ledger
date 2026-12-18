@@ -44,7 +44,7 @@ async function boot() {
 function save() { try { if (st) localStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch { } }
 function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch { } }
 function applyPrefs() {
-  document.documentElement.style.setProperty('--text-zoom', prefs.zoom);
+  document.documentElement.style.setProperty('--text-zoom', prefs.demo ? Math.max(1.3, prefs.zoom) : prefs.zoom); // 글자 크기 변수는 :root에서 계산되므로 시연 모드 배율도 :root에 건다
   document.body.classList.toggle('demo', !!prefs.demo);
   document.querySelectorAll('[data-zoom]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.zoom === +prefs.zoom)));
   $('[data-act="demo"]')?.setAttribute('aria-pressed', String(!!prefs.demo));
@@ -54,10 +54,10 @@ function applyPrefs() {
 
 // ---------- 공통 조각 ----------
 const asset = p => p ? (/^(https?:|data:|assets\/)/.test(p) ? p : 'assets/' + p) : null;
-function portrait(id, mood) {
+function portrait(id, mood, fallbackName) {
   const c = SC.characters?.[id] || {}, key = c.portrait || id;
   const src = asset((mood && AS.portraitMoods?.[key]?.[mood]) || AS.portraits?.[key]);
-  const name = c.name || id;
+  const name = c.name || fallbackName || id;
   return src ? `<img class="portrait ${mood ? 'mood-' + mood : ''}" src="${esc(src)}" alt="${esc(name)}" loading="lazy">`
     : `<span class="portrait" aria-hidden="true">${esc(name.slice(0, 1))}</span>`;
 }
@@ -316,7 +316,7 @@ function panelDiplo() {
   const used = st.diplo;
   return `${used ? `<p class="goal">이번 해 외교: ${esc(rivalName(used.rival))}에 ${DIPLO_LABEL[used.action]} (한 해 한 번)</p>` : '<p class="hint">한 해에 외교 행동 한 번. 지도에서 주변국을 눌러도 된다.</p>'}
     ${st.rivals.map(r => { const t = E.threats(SC, st).find(x => x.id === r.id);
-      return `<div class="rivalbox ${st.selRival === r.id ? 'sel' : ''}">${portrait(r.envoy || 'envoy_' + r.id)}<div><b>${esc(r.name)}</b> <small>${{ aggressive: '팽창을 노림', trader: '상업 중심', cautious: '신중함' }[r.personality] || ''}</small><br><small>군사력 ${r.military} · 경제 ${r.economy} · 관계 ${r.relation > 0 ? '+' : ''}${r.relation} · 위험 ${t?.shielded ? '평화' : ['낮음', '주의', '높음', '전쟁 임박'][t?.level ?? 0]}</small>
+      return `<div class="rivalbox ${st.selRival === r.id ? 'sel' : ''}">${portrait(r.envoy || 'envoy_' + r.id, null, r.name)}<div><b>${esc(r.name)}</b> <small>${{ aggressive: '팽창을 노림', trader: '상업 중심', cautious: '신중함' }[r.personality] || ''}</small><br><small>군사력 ${r.military} · 경제 ${r.economy} · 관계 ${r.relation > 0 ? '+' : ''}${r.relation} · 위험 ${t?.shielded ? '평화' : ['낮음', '주의', '높음', '전쟁 임박'][t?.level ?? 0]}</small>
       <div class="seg">${Object.entries(DIPLO_LABEL).map(([k, l]) => `<button data-dip="${k}" data-rv="${r.id}" ${used ? 'aria-disabled="true"' : ''} title="${esc(DIPLO_DESC(E.R(SC))[k])}">${l}</button>`).join('')}</div></div></div>`; }).join('')}`;
 }
 function refreshPanel() {
@@ -477,11 +477,11 @@ function viewSettle() {
   if (gev?.goalCheck) { const ok = st.goalResult ?? E.evalCond(gev.goalCheck, st); st.goalResult = ok; picks = `<p class="goal ${ok ? 'ok' : 'miss'}"><b>${ok ? '✓ 과제 달성' : '✗ 과제 미달성'}</b> ${esc(gev.goal)}${ok && gev.goalReward ? ` <span class="amt">보상: ${esc(effText(gev.goalReward))}</span>` : ''}</p>` + picks; }
   main.innerHTML = `<div class="mapgame settle"><div class="mapcol"><div class="mapwrap"><svg id="map" class="map" aria-label="연말의 왕국 지도"></svg></div></div>
     <aside class="ctrl"><span class="kicker k-sim">가상 시뮬레이션 결과 · 연말 정산</span><h2>${Math.min(st.turnIdx, order().length)}턴의 장부</h2>${picks}
-    <ol class="settle-list">${items.map((x, i) => `<li class="${x.cls || ''}" style="animation-delay:${i * .55}s">${x.html}</li>`).join('')}</ol>
-    <div class="deltas" style="animation-delay:${items.length * .55}s" aria-label="이번 해 지표 변화">${Object.entries(r.deltas || {}).map(([k, v]) => fmtDelta(k, v)).join('') || '<span class="hint">큰 변화 없음</span>'}</div>
+    <ol class="settle-list">${items.map((x, i) => `<li class="${x.cls || ''}" style="animation-delay:${i * .35}s">${x.html}</li>`).join('')}</ol>
+    <div class="deltas" style="animation-delay:${items.length * .35}s" aria-label="이번 해 지표 변화">${Object.entries(r.deltas || {}).map(([k, v]) => fmtDelta(k, v)).join('') || '<span class="hint">큰 변화 없음</span>'}</div>
     <div class="btnrow"><button class="btn gold" id="next">실제 역사와 비교하기 ▶</button></div></aside></div>`;
   drawMap($('#map'), { sc: SC, st, AS, markers }); centerMap();
-  if (!st.settleSeen) { items.forEach((x, i) => setTimeout(() => sfx(x.s), i * 550)); st.settleSeen = true; }
+  if (!st.settleSeen) { items.forEach((x, i) => setTimeout(() => sfx(x.s), i * 350)); st.settleSeen = true; }
   $('#next').onclick = () => { st.settleSeen = false; st.goalResult = null; go('history'); };
   $('#next').focus();
 }
@@ -652,7 +652,7 @@ function playOpening(done) {
     else el.style.background = `radial-gradient(ellipse at ${30 + i * 9}% 40%, #6B5A3E 0%, #1E1B17 70%)`;
     stageEl.append(el); requestAnimationFrame(() => el.classList.add('on'));
     [...stageEl.children].slice(0, -2).forEach(x => x.remove());
-    if (i === shots.length - 1) el.insertAdjacentHTML('beforeend', '<div class="op-title"><b>왕관의 무게</b><span>강한 국가는 좋은 국가인가?</span></div>');
+    if (i === shots.length - 1) stageEl.insertAdjacentHTML('beforeend', '<div class="op-title"><b>왕관의 무게</b><span>강한 국가는 좋은 국가인가?</span></div>');
     cap.textContent = s.caption || '';
     if (s.sfx) { if (/\.(mp3|ogg|wav)$/.test(s.sfx)) playFile(s.sfx); else sfx(s.sfx); }
     opTimer = setTimeout(next, (s.dur || 6) * 1000);

@@ -22,6 +22,8 @@ export const ROUTES = {
   rival_trade: 'M468,548 C400,630 320,700 255,760',
 };
 const SLOT = [[-62, -38], [62, -38], [-62, 44], [62, 44]];
+// 사건 표시 자리(지방 중심 기준). 동부 변경·남부 직물 도시는 위쪽에 이웃 지방 연대가 오므로 오른쪽에 둔다
+const MARK_OFF = { capital: [0, -86], granary: [0, -86], port: [0, -86], northmarch: [0, -86], eastmarch: [88, -6], textile: [120, 10] };
 
 // 대체 스프라이트 (24×24 좌표 기준, 잉크 선)
 const SPR = {
@@ -95,7 +97,7 @@ export function drawMap(svg, o) {
     for (let i = 0; i < n; i++) g.append(sprite(AS, 'rivalArmy', cx - 70 + (i % 4) * 46, cy + 40 + Math.floor(i / 4) * 44, 40));
     const lvl = th[r.id]?.level ?? 0;
     g.append(el('text', { x: cx, y: cy - 22, class: 'map-rival', 'text-anchor': 'middle' }, `${r.name}`));
-    g.append(el('text', { x: cx, y: cy + 8, class: 'map-sub', 'text-anchor': 'middle' }, `군 ${r.military} · 경제 ${r.economy} · 관계 ${r.relation > 0 ? '+' : ''}${r.relation}${st.flags.includes('ally_' + r.id) ? ' · 동맹' : ''}`));
+    g.append(el('text', { x: cx, y: cy + 16, class: 'map-sub', 'text-anchor': 'middle' }, `군 ${r.military} · 경제 ${r.economy} · 관계 ${r.relation > 0 ? '+' : ''}${r.relation}${st.flags.includes('ally_' + r.id) ? ' · 동맹' : ''}`));
     if (lvl) g.classList.add('threat-' + lvl);
     svg.append(g);
   }
@@ -140,19 +142,21 @@ export function drawMap(svg, o) {
   for (const [loc, us] of Object.entries(byLoc)) {
     const [cx, cy] = PROV[loc]?.c || PROV.capital.c;
     us.forEach((u, i) => {
-      const x = cx - (us.length - 1) * 22 + i * 44, y = cy + 108;
+      const x = cx - (us.length - 1) * 28 + i * 56, y = cy + 108;
       const g = el('g', { class: 'unit' + (o.selUnit === u.id ? ' sel' : ''), 'data-unit': u.id, role: o.interactive ? 'button' : null, tabindex: o.interactive ? 0 : null, 'aria-label': `${u.type === 'regular' ? '상비군' : '용병'} 연대, 전투력 ${u.power}, ${PROV[u.loc]?.name}` });
-      g.append(el('circle', { cx: x, cy: y, r: 21, class: 'unit-disc ' + u.type }));
-      g.append(sprite(AS, u.type, x, y - 2, 30));
-      g.append(el('text', { x, y: y + 34, 'text-anchor': 'middle', class: 'unit-pow' }, String(u.power)));
+      g.append(el('circle', { cx: x, cy: y, r: 46, class: 'unit-hit' })); // 손가락으로 잡기 쉬운 투명 영역(모바일 축척에서 약 44px)
+      g.append(el('circle', { cx: x, cy: y, r: 25, class: 'unit-disc ' + u.type }));
+      g.append(sprite(AS, u.type, x, y - 2, 36));
+      g.append(el('text', { x, y: y + 40, 'text-anchor': 'middle', class: 'unit-pow' }, String(u.power)));
       svg.append(g);
     });
   }
   // 사건 표시
   for (const m of o.markers || []) {
     const c = m.prov ? PROV[m.prov]?.c : RIVAL_POS[m.rival]?.c; if (!c) continue;
-    const g = el('g', { class: 'marker' }); g.append(el('circle', { cx: c[0], cy: c[1], r: 60, class: 'pulse' })); g.append(sprite(AS, m.sprite, c[0], c[1] - 8, 72));
-    if (m.label) g.append(el('text', { x: c[0], y: c[1] + 54, 'text-anchor': 'middle', class: 'map-alert' }, m.label));
+    const off = m.prov ? MARK_OFF[m.prov] || [0, -86] : [0, -60], mx = c[0] + off[0], my = c[1] + off[1]; // 도시·지명·이웃 연대와 겹치지 않는 자리
+    const g = el('g', { class: 'marker' }); g.append(el('circle', { cx: mx, cy: my, r: 40, class: 'pulse' })); g.append(sprite(AS, m.sprite, mx, my, 56));
+    if (m.label) g.append(el('text', { x: mx, y: my - 38, 'text-anchor': 'middle', class: 'map-alert' }, m.label));
     svg.append(g);
   }
   // 국고 금화 더미(좌상단 바다)
