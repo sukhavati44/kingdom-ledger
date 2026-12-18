@@ -4,6 +4,7 @@
   "clergy": "portraits/clergy.webp",
   "envoy_r1": "portraits/envoy_r1.webp",
   "envoy_r2": "portraits/envoy_r2.webp",
+  "envoy_r3": "portraits/envoy_r3.webp",
   "farmer": "portraits/farmer.webp",
   "general": "portraits/general.webp",
   "king": "portraits/king.webp",
@@ -13,7 +14,35 @@
   "thinker": "portraits/thinker.webp",
   "treasurer": "portraits/treasurer.webp"
  },
- "portraitMoods": {},
+ "portraitMoods": {
+  "clergy": {
+   "angry": "portraits/clergy_angry.webp",
+   "happy": "portraits/clergy_happy.webp"
+  },
+  "farmer": {
+   "angry": "portraits/farmer_angry.webp",
+   "happy": "portraits/farmer_happy.webp"
+  },
+  "general": {
+   "angry": "portraits/general_angry.webp",
+   "happy": "portraits/general_happy.webp"
+  },
+  "merchant": {
+   "angry": "portraits/merchant_angry.webp",
+   "happy": "portraits/merchant_happy.webp"
+  },
+  "noble": {
+   "angry": "portraits/noble_angry.webp",
+   "happy": "portraits/noble_happy.webp"
+  },
+  "thinker": {
+   "happy": "portraits/thinker_happy.webp"
+  },
+  "treasurer": {
+   "angry": "portraits/treasurer_angry.webp",
+   "happy": "portraits/treasurer_happy.webp"
+  }
+ },
  "scenes": {
   "bank": "scenes/bank.webp",
   "camp": "scenes/camp.webp",
@@ -76,6 +105,11 @@
   {
    "file": "portraits/*.webp, icons/*.svg",
    "source": "자체 제작 벡터 일러스트(동판화·수채 질감 후처리)",
+   "license": "수업용 자체 제작"
+  },
+  {
+   "file": "portraits/*_angry.webp, portraits/*_happy.webp, portraits/envoy_r3.webp",
+   "source": "기존 자체 제작 초상 벡터 일러스트 기반 표정·몸짓 변형 및 북방 왕국 사절 신규 제작(동판화·수채 질감 후처리)",
    "license": "수업용 자체 제작"
   },
   {
