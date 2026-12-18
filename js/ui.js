@@ -203,6 +203,7 @@ function refreshMap(extra = {}) {
   const pv = E.preview(SC, st), th = E.threats(SC, st), danger = th.filter(t => t.level >= 2);
   $('#ledger').innerHTML = `<div class="coins">${spriteHTML(AS, 'coins', 34)}<div><b>${st.stats.treasury}</b><small>만 냥 국고</small></div></div>
     <div class="flow" title="연말 예상 (전쟁·돌발 사건 제외)"><span class="up">세입 +${pv.rev.total}</span><span class="down">군·시설 유지 −${pv.upkeep}</span><span class="down">이자 −${pv.interest} (${(pv.rate * 100).toFixed(1)}%)</span>${pv.spend ? `<span class="down">예산 집행 −${pv.spend}</span>` : ''}${pv.borrowed ? `<span class="down">부족분 급차입 ${pv.borrowed}</span>` : ''}<span class="${pv.borrowed ? 'down' : 'up'}"><b>연말 예상 국고 ${pv.endTreasury}</b></span></div>
+    ${st.campaign ? `<p class="warnline">⚔ 출정 예정: ${esc(rivalName(st.campaign))} — 연말에 전비 ${E.R(SC).warCost} (위 예상에 빠짐). 외교 탭에서 취소할 수 있다.</p>` : ''}
     ${danger.length ? `<p class="warnline">⚠ 전쟁 위험: ${danger.map(t => `${esc(rivalName(t.id))}(${t.level === 3 ? '매우 높음' : '높음'})`).join(', ')} — 국경 방어를 늘리거나 외교로 풀어 보세요.</p>` : ''}`;
   const firstYear = st.turnIdx === 0 || (st.chapterMode && order().findIndex(o => o.chapter === st.chapterMode) === st.turnIdx);
   if (firstYear && !st.tutorialDone) {
@@ -291,7 +292,7 @@ function panelArmy() {
   const th = E.threats(SC, st);
   return `<div class="cards">${(SC.units || []).map(u => { const why = E.canRecruit(SC, st, u.id);
     return `<button class="card-btn" data-recruit="${u.id}" ${why ? 'aria-disabled="true"' : ''}>${spriteHTML(AS, u.id, 40)}<span><b>${esc(u.label)}</b> 모집 <span class="cost">${u.cost}</span><br><small>전투력 ${u.power}${u.drill ? ' (훈련으로 성장)' : ''} · 유지 ${u.upkeep}/턴${u.desertOnDeficit ? ' · 급료 못 주면 탈영' : ''}</small>${why ? `<br><small class="why">${esc(why)}</small>` : ''}</span></button>`; }).join('')}</div>
-    <h3>연대 배치 <span class="hint">지도에서 깃발을 끌어도 된다</span></h3>
+    <h3>연대 배치 <span class="hint">지도에서 깃발을 끌어도 된다. 주변국 위에 놓으면 출정</span></h3>
     <ul class="units">${st.units.map(u => `<li class="${st.selUnit === u.id ? 'sel' : ''}">${spriteHTML(AS, u.type, 24)} <b>${u.type === 'regular' ? '상비군' : '용병'}</b> 전투력 ${u.power}
       <select data-move="${u.id}" aria-label="배치 지방">${Object.entries(PROV).map(([id, x]) => `<option value="${id}" ${u.loc === id ? 'selected' : ''}>${x.name}</option>`).join('')}</select>
       <button class="mini" data-disband="${u.id}" aria-label="해산">해산</button></li>`).join('') || '<li>연대가 없다</li>'}</ul>
@@ -317,7 +318,11 @@ function panelDiplo() {
   return `${used ? `<p class="goal">이번 해 외교: ${esc(rivalName(used.rival))}에 ${DIPLO_LABEL[used.action]} (한 해 한 번)</p>` : '<p class="hint">한 해에 외교 행동 한 번. 지도에서 주변국을 눌러도 된다.</p>'}
     ${st.rivals.map(r => { const t = E.threats(SC, st).find(x => x.id === r.id);
       return `<div class="rivalbox ${st.selRival === r.id ? 'sel' : ''}">${portrait(r.envoy || 'envoy_' + r.id, null, r.name)}<div><b>${esc(r.name)}</b> <small>${{ aggressive: '팽창을 노림', trader: '상업 중심', cautious: '신중함' }[r.personality] || ''}</small><br><small>군사력 ${r.military} · 경제 ${r.economy} · 관계 ${r.relation > 0 ? '+' : ''}${r.relation} · 위험 ${t?.shielded ? '평화' : ['낮음', '주의', '높음', '전쟁 임박'][t?.level ?? 0]}</small>
-      <div class="seg">${Object.entries(DIPLO_LABEL).map(([k, l]) => `<button data-dip="${k}" data-rv="${r.id}" ${used ? 'aria-disabled="true"' : ''} title="${esc(DIPLO_DESC(E.R(SC))[k])}">${l}</button>`).join('')}</div></div></div>`; }).join('')}`;
+      <div class="seg">${Object.entries(DIPLO_LABEL).map(([k, l]) => `<button data-dip="${k}" data-rv="${r.id}" ${used ? 'aria-disabled="true"' : ''} title="${esc(DIPLO_DESC(E.R(SC))[k])}">${l}</button>`).join('')}</div>${campRow(r)}</div></div>`; }).join('')}`;
+}
+function campRow(r) {
+  const why = E.canCampaign(SC, st, r.id), on = st.campaign === r.id, o = E.campaignOdds(SC, st, r.id), bp = PROV[E.borderOf(r.id)]?.name || '';
+  return `<div class="camp"><button class="btn ${on ? 'gold' : 'war'}" data-camp="${r.id}" ${why && !on ? 'aria-disabled="true"' : ''}>${on ? '출정 취소' : '⚔ 출정'}</button><small>${on ? `연말에 ${esc(bp)}에서 진군 · ` : `${esc(bp)}에서 출발 · `}우리 공격 <b>${o.mine}</b> 대 상대 수비 <b>${o.theirs}</b> · 전비 ${E.R(SC).warCost}${why && !on ? `<br><span class="why">${esc(why)}</span>` : ''}</small></div>`;
 }
 function refreshPanel() {
   const tp = $('#tp'); if (!tp) return;
@@ -336,8 +341,10 @@ function onPanelClick(e) {
   if (d.do === 'ship') act(() => E.buildShip(SC, st), '새 배가 진수했다', 'hammer');
   if (d.do === 'bond') { const v = +$('#bond').value; if (!v) return toast('빌릴 금액을 정하세요', true); if (act(() => E.issueBonds(SC, st, v), `국채 ${v}만 냥 발행 — 이율 ${(E.interestRate(SC, st) * 100).toFixed(1)}%`, 'coins')) st.bondDraft = 0; }
   if (d.reform) { const f = SC.reforms.find(x => x.id === d.reform); if (act(() => E.reform(SC, st, d.reform), null, 'fanfare')) { st.turnReforms.push(f.id); unlockBanner(f); } } // 개혁은 엔진이 연대기에 직접 남긴다
+  if (d.camp) { const why = E.campaign(SC, st, d.camp); if (why) return toast(why, true); return campaignChanged(d.camp); }
   if (d.dip) {
     if (st.diplo) return toast('외교는 한 해에 한 번', true);
+    if (st.campaign === d.rv && ['alliance', 'negotiate'].includes(d.dip)) st.campaign = null; // 화친하면 출정은 거둔다
     const before = st.stats.treasury; const notes = [];
     E.applyDiplomacy(SC, st, d.dip, d.rv, notes); st.diplo = { action: d.dip, rival: d.rv }; journal(`${rivalName(d.rv)}에 ${DIPLO_LABEL[d.dip]}`); checkAch();
     sfx(d.dip === 'deter' ? 'drum' : 'bell'); toast(`${rivalName(d.rv)}에 ${DIPLO_LABEL[d.dip]}${before !== st.stats.treasury ? ` (국고 ${st.stats.treasury - before})` : ''}`);
@@ -361,6 +368,20 @@ function unlockBanner(f) {
   document.body.append(d);
   const close = () => d.remove(), btn = d.querySelector('.btn.gold'); btn.onclick = close; btn.focus(); setTimeout(() => d.isConnected && d.classList.add('fade'), 4500); setTimeout(close, 5200);
 }
+// 출정: 연대를 그 나라와 맞닿은 국경으로 옮기고 출정을 선언한다
+function dropOnRival(uid, rv) {
+  const prov = E.borderOf(rv); if (!prov) return refreshMap();
+  E.moveUnit(SC, st, uid, prov);
+  const why = st.campaign === rv ? null : E.campaign(SC, st, rv);
+  if (why) { journal(`${ro(PROV[prov].name)} 진군`); toast(`${ro(PROV[prov].name)} 옮겼다. 출정 불가: ${why}`, true); renderTop(); refreshMap(); refreshPanel(); save(); return; }
+  campaignChanged(rv);
+}
+function campaignChanged(rv) {
+  const on = st.campaign === rv;
+  journal(on ? `${rivalName(rv)} 출정 결정` : `${rivalName(rv)} 출정 취소`);
+  sfx(on ? 'drum' : 'click'); toast(on ? `${rivalName(rv)} 출정! 연말 정산 때 ${PROV[E.borderOf(rv)].name}에서 진군한다` : '출정을 거두었다');
+  renderTop(); refreshMap(); refreshPanel(); save();
+}
 function bindMapPointer(svg) {
   let drag = null, pan = null, suppressClick = false;
   const wrap = svg.closest('.mapwrap');
@@ -381,8 +402,11 @@ function bindMapPointer(svg) {
     if (pan) return endPan();
     if (!drag) return; const d = drag; drag = null;
     if (!d.moved) { st.selUnit = st.selUnit === d.id ? null : d.id; sfx('click'); refreshMap(); if (st.tab === 'army') refreshPanel(); toast(st.selUnit ? '연대를 골랐다 — 옮길 지방을 누르세요' : '선택 해제'); return; }
-    d.g.style.visibility = 'hidden'; const p = provAt(svg, e.clientX, e.clientY);
-    if (p) { act(() => E.moveUnit(SC, st, d.id, p), `${ro(PROV[p].name)} 진군`, 'drum'); } else refreshMap();
+    d.g.style.visibility = 'hidden';
+    const rv = document.elementsFromPoint(e.clientX, e.clientY).find(x => !d.g.contains(x))?.closest('[data-rival]')?.dataset.rival; // 끌고 온 연대를 뺀 맨 위 요소가 주변국이면 출정
+    if (rv) return dropOnRival(d.id, rv);
+    const p = provAt(svg, e.clientX, e.clientY);
+    if (p) act(() => E.moveUnit(SC, st, d.id, p), `${ro(PROV[p].name)} 진군`, 'drum'); else refreshMap();
   });
   const choose = target => {
     const prov = target.closest('[data-prov]')?.dataset.prov, rv = target.closest('[data-rival]')?.dataset.rival, un = target.closest('[data-unit]')?.dataset.unit;
@@ -393,6 +417,7 @@ function bindMapPointer(svg) {
       document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === st.tab)));
       refreshMap(); refreshPanel(); save(); return;
     }
+    if (rv && st.selUnit) { const id = st.selUnit; st.selUnit = null; return dropOnRival(id, rv); }
     if (rv) { st.selRival = rv; st.tab = 'diplo'; sfx('click'); document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === 'diplo'))); refreshPanel(); save(); }
   };
   svg.addEventListener('click', e => { if (suppressClick) { suppressClick = false; return; } if (e.target.closest('[data-unit]')) return; choose(e.target); });
@@ -458,7 +483,8 @@ function viewSettle() {
   if (f.interest) items.push({ s: 'paper', html: `국채 이자 <b class="down">−${f.interest}</b> <small>(이율 ${((f.rate || 0) * 100).toFixed(1)}%)</small>` });
   const sp = f.spent || {}; if (sp.welfare || sp.court || sp.repay) items.push({ s: 'coin', html: `예산 집행: ${[sp.welfare ? `구휼 ${sp.welfare}` : '', sp.court ? `궁정 ${sp.court}` : '', sp.repay ? `상환 ${sp.repay}` : ''].filter(Boolean).join(' · ')}` });
   for (const n of r.notes || []) {
-    if (n.kind === 'war') { markers.push({ prov: n.prov, sprite: 'swords', label: n.won ? '승전' : '패전' }); items.push({ s: 'battle', cls: 'alert', html: `<b>전쟁!</b> ${esc(rivalName(n.rival))}의 군대가 ${esc(ro(PROV[n.prov]?.name || ''))} 쳐들어왔다. ${n.won ? '막아 냈지만 전비와 희생이 컸다.' : '패했다. 경제와 민심이 크게 흔들렸다.'}` }); }
+    if (n.kind === 'war') { markers.push({ prov: n.prov, sprite: 'swords', label: n.won ? '승전' : '패전' }); if (n.offense) items.push({ s: 'battle', cls: 'alert', html: `<b>출정!</b> 우리 군대가 ${esc(PROV[n.prov]?.name || '')}에서 ${esc(ro(rivalName(n.rival)))} 쳐들어갔다. ${n.won ? `이겼다. 배상금 ${n.indemnity}만 냥을 받았지만 전비가 들었고, 다른 나라들도 우리를 경계하기 시작했다.` : '졌다. 연대를 잃고 경제와 민심이 크게 흔들렸다.'}` }); else items.push({ s: 'battle', cls: 'alert', html: `<b>전쟁!</b> ${esc(rivalName(n.rival))}의 군대가 ${esc(ro(PROV[n.prov]?.name || ''))} 쳐들어왔다. ${n.won ? '막아 냈지만 전비와 희생이 컸다.' : '패했다. 경제와 민심이 크게 흔들렸다.'}` }); }
+    if (n.kind === 'campaignOff') items.push({ s: 'fail', cls: 'alert', html: `${esc(rivalName(n.rival))} 출정이 무산됐다: ${esc(n.why)}` });
     if (n.kind === 'incident') { const prov = n.prov || INC_PROV[n.anim] || 'capital'; markers.push({ prov, sprite: ANIM_SPRITE[n.anim] || 'scroll', label: n.label }); items.push({ s: 'alarm', cls: 'alert', html: `<b>돌발 · ${esc(n.label)}</b> ${linkTerms(n.text || '')}` }); }
     if (n.kind === 'deficit') items.push({ s: 'alarm', cls: 'alert', html: `국고가 바닥나 <b>${n.amount}만 냥</b>을 비싼 이자로 급히 빌렸다. 신용 하락.` });
     if (n.kind === 'desert') { markers.push({ prov: 'capital', sprite: 'riot', label: '탈영' }); items.push({ s: 'crowd', cls: 'alert', html: `급료를 받지 못한 용병 연대 ${n.count}개가 떠났다.` }); }
@@ -544,7 +570,7 @@ function reportText(end) {
   L.push(`[결말] ${end.title}`, end.text, '', '[지표별 평가]');
   for (const [k, s] of Object.entries(SC.stats)) L.push(`- ${s.label}: ${st.stats[k]}${(k === 'treasury' || k === 'debt') ? (s.unit || '') : ''} (${E.band(SC, k, st.stats[k])})`);
   L.push('', '[국가 제도]'); for (const [k, i] of Object.entries(SC.institutions || {})) L.push(`- ${i.label}: ${i.levels?.[st.inst[k]] ?? st.inst[k]}`);
-  L.push('', '[군대·시설·교역]', `- 연대 ${st.units.length}개 (상비군 ${st.units.filter(u => u.type === 'regular').length}), 배 ${st.ships}척, 치른 전쟁 ${st.wars}회`);
+  L.push('', '[군대·시설·교역]', `- 연대 ${st.units.length}개 (상비군 ${st.units.filter(u => u.type === 'regular').length}), 배 ${st.ships}척, 치른 전쟁 ${st.wars}회 (그중 출정 ${st.offensives || 0}회·승리 ${st.conquests || 0}회)`);
   for (const [p, v] of Object.entries(st.prov)) if (v.b.length) L.push(`- ${PROV[p].name}: ${v.b.map(b => SC.buildings.find(x => x.id === b)?.label || b).join(', ')}`);
   L.push('', '[주변국]'); for (const r of st.rivals) L.push(`- ${r.name}: 군사력 ${r.military}, 경제력 ${r.economy}, 관계 ${r.relation}`);
   if ((st.achievements || []).length) L.push('', '[업적] ' + st.achievements.map(id => SC.achievements?.find(a => a.id === id)?.title || id).join(', '));
@@ -597,7 +623,7 @@ function openSources() {
 function openHowTo() {
   openModal('플레이 방법', `<ol>
     <li><b>연초 보고</b>: 시대 상황과 신하들의 말을 듣고 이번 해 과제를 확인합니다.</li>
-    <li><b>국정 지도</b>(핵심): 세금 저울을 움직이고, 지방을 눌러 시설을 짓고, 연대 깃발을 국경으로 끌어 배치하고, 항로에 배를 보내고, 국채를 발행하거나 갚고, 조건이 되면 제도 개혁을 실행합니다. 주변국을 눌러 외교도 합니다. 오른쪽 위 <b>연말 예상</b>이 바로바로 바뀝니다.</li>
+    <li><b>국정 지도</b>(핵심): 세금 저울을 움직이고, 지방을 눌러 시설을 짓고, 연대 깃발을 국경으로 끌어 배치하고(주변국 위에 놓으면 <b>출정</b>), 항로에 배를 보내고, 국채를 발행하거나 갚고, 조건이 되면 제도 개혁을 실행합니다. 주변국을 눌러 외교도 합니다. 오른쪽 위 <b>연말 예상</b>이 바로바로 바뀝니다.</li>
     <li><b>어전 회의</b>: 정치·외교 사건이 있는 해에는 국왕이 직접 결정합니다.</li>
     <li><b>연말 정산</b>: 세입·유지비·이자, 돌발 사건, 전쟁, 이웃 나라의 군비 경쟁이 지도 위에 나타납니다. 어떤 결과는 몇 해 뒤에 나타납니다.</li>
     <li><b>역사 비교</b>: 실제 역사·역사적 원리·교과서 개념을 확인합니다.</li>

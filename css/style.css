@@ -384,3 +384,7 @@ body.demo .ctrl .tabpanel { max-height: none; }
 .ctrl .btnrow.end { background: var(--surface); }
 .ach { top: auto; right: auto; left: 16px; bottom: 16px; }
 @media (max-width: 640px) { .ach { left: 8px; right: 8px; bottom: 70px; } }
+/* 출정 */
+.camp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.btn.war { background: #8A3019; color: #fff; }
+.btn.war[aria-disabled="true"] { background: #B9B2A6; color: #4A443B; }

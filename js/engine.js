@@ -10,6 +10,8 @@ export const DEFAULT_RULES = {
   nationalDefenseShare: 0.4, fortDefense: 10, mercDesertShare: 0.5, regularPowerCap: 16,
   bondBase: 60, bondPerCredit: 2, bondPerLevel: 60, bondCreditHitPer100: 2, repayCreditPer100: 2,
   welfarePer10: 1, courtPer15: 1, shipCost: 25, incidentMax: 1, economyTaxDivisor: 50,
+  // 출정(공격 전쟁): 공격력 = 출발 국경 연대 + 전국 군사력 일부, 상대 수비 = 상대 군사력 일부
+  campaignMilShare: 0.25, campaignDefense: 0.8, indemnityPerEconomy: 0.6, armisticeTurns: 3,
 };
 export const BORDERS = { eastmarch: 'r1', port: 'r2', northmarch: 'r3' }; // 국경 지방 → 마주한 주변국
 export const PROVINCES = ['capital', 'port', 'granary', 'textile', 'eastmarch', 'northmarch'];
@@ -246,6 +248,28 @@ export function reform(sc, st, rid) {
 export function setBudget(sc, st, key, amt) { if (!(key in st.budget)) return '없는 항목'; st.budget[key] = Math.max(0, Math.round(amt)); return null; }
 export const budgetTotal = st => Object.values(st.budget).reduce((a, b) => a + b, 0);
 
+// 출정: 그 주변국과 맞닿은 국경 지방에 연대가 있어야 하고, 동맹·평화 약속 중에는 못 한다. 연말 정산 때 벌어진다
+export const borderOf = rivalId => Object.keys(BORDERS).find(p => BORDERS[p] === rivalId);
+export function canCampaign(sc, st, rivalId) {
+  const r = st.rivals.find(x => x.id === rivalId), prov = borderOf(rivalId);
+  if (!r || !prov) return '쳐들어갈 수 없는 나라';
+  if (st.campaign && st.campaign !== rivalId) return '출정은 한 해에 한 곳만';
+  if (st.flags.includes('ally_' + rivalId)) return '동맹국은 칠 수 없다';
+  if ((st.peace[rivalId] ?? -1) >= st.turnIdx) return '평화 약속 기간이다';
+  if (!st.units.some(u => u.loc === prov)) return '먼저 접경 지방에 연대를 보내라';
+  return null;
+}
+export function campaignOdds(sc, st, rivalId) { // 화면 표시용: 난수 없는 기대 전력
+  const r = st.rivals.find(x => x.id === rivalId), prov = borderOf(rivalId), rules = R(sc);
+  const mine = st.units.filter(u => u.loc === prov).reduce((a, u) => a + u.power, 0) + st.stats.military * rules.campaignMilShare;
+  return { mine: Math.round(mine), theirs: Math.round((r?.military || 0) * rules.campaignDefense) };
+}
+export function campaign(sc, st, rivalId) {
+  if (st.campaign === rivalId) { st.campaign = null; return null; } // 다시 누르면 취소
+  const why = canCampaign(sc, st, rivalId); if (why) return why;
+  st.campaign = rivalId; return null;
+}
+
 // 국경 방어력: 전국 군사력 일부 + 그 지방 주둔 연대 + 요새
 export function borderDefense(sc, st, prov) {
   const r = R(sc), forts = st.prov[prov]?.b.filter(b => b === 'fort').length || 0;
@@ -381,8 +405,32 @@ export function endTurn(sc, st, notes = []) {
     if (r.personality === 'aggressive') r.relation -= 2;
   }
   clamp(sc, st);
-  // 전쟁 (한 턴 1건)
-  const th = threats(sc, st).filter(t => t.level === 3).sort((a, b) => b.threat - a.threat)[0];
+  // 출정 (이번 해 선언했고 아직 조건이 맞으면)
+  const cId = st.campaign; st.campaign = null;
+  const cWhy = cId && canCampaign(sc, st, cId);
+  if (cWhy) notes.push({ kind: 'campaignOff', rival: cId, why: cWhy }); // 탈영·화친 등으로 조건이 깨지면 출정은 무산
+  if (cId && !cWhy) {
+    const rv = st.rivals.find(r => r.id === cId), prov = borderOf(cId);
+    s.treasury -= rules.warCost;
+    if (s.treasury < 0) { const b = Math.round(-s.treasury * rules.emergencyBorrowPremium); s.debt += b; s.treasury = 0; fin.borrowed += b; }
+    const o = campaignOdds(sc, st, cId), won = o.mine + rand() * 12 >= o.theirs + rand() * 12;
+    let indemnity = 0;
+    if (won) {
+      indemnity = Math.round(rv.economy * rules.indemnityPerEconomy); s.treasury += indemnity;
+      s.economy += 1; s.stability += 2; rv.military -= 12; rv.economy -= 4; rv.relation -= 15;
+      for (const x of st.rivals) if (x !== rv) x.relation -= 6; // 세력 균형: 다른 나라도 경계한다
+      st.conquests = (st.conquests || 0) + 1;
+    } else {
+      s.economy -= 6; s.stability -= 10; s.livelihood -= 5; rv.relation -= 10; setFlags(st, { set: ['warLost'] });
+      const here = st.units.filter(u => u.loc === prov); if (here.length) st.units = st.units.filter(u => u !== here[0]);
+    }
+    s.livelihood -= 4; st.wars += 1; st.offensives = (st.offensives || 0) + 1; st.flags.push('atWar');
+    if (st.wars >= 2) setFlags(st, { set: ['longWar'] });
+    st.peace[cId] = st.turnIdx + rules.armisticeTurns; // 휴전
+    notes.push({ kind: 'war', offense: true, rival: cId, prov, won, indemnity });
+  }
+  // 전쟁 (한 턴 1건, 출정한 해에는 없음)
+  const th = !notes.some(n => n.offense) && threats(sc, st).filter(t => t.level === 3).sort((a, b) => b.threat - a.threat)[0];
   if (th) {
     const war = st.rivals.find(r => r.id === th.id);
     s.treasury -= rules.warCost;

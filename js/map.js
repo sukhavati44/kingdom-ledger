@@ -96,6 +96,7 @@ export function drawMap(svg, o) {
     const n = Math.min(8, Math.max(1, Math.round(r.military / 12)));
     for (let i = 0; i < n; i++) g.append(sprite(AS, 'rivalArmy', cx - 70 + (i % 4) * 46, cy + 40 + Math.floor(i / 4) * 44, 40));
     const lvl = th[r.id]?.level ?? 0;
+    if (st.campaign === r.id) { g.append(sprite(AS, 'swords', cx, cy - 78, 56)); g.append(el('text', { x: cx, y: cy - 112, class: 'map-sub', 'text-anchor': 'middle' }, '출정 예정')); }
     g.append(el('text', { x: cx, y: cy - 22, class: 'map-rival', 'text-anchor': 'middle' }, `${r.name}`));
     g.append(el('text', { x: cx, y: cy + 16, class: 'map-sub', 'text-anchor': 'middle' }, `군 ${r.military} · 경제 ${r.economy} · 관계 ${r.relation > 0 ? '+' : ''}${r.relation}${st.flags.includes('ally_' + r.id) ? ' · 동맹' : ''}`));
     if (lvl) g.classList.add('threat-' + lvl);
