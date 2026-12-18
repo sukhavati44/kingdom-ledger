@@ -335,7 +335,7 @@ body.demo .ctrl .tabpanel { max-height: none; }
   .stat { padding: 3px 4px; }
   .stat-top { font-size: 12px; gap: 2px; }
   .btn, .tabs button, .seg button, .mini, .foot-tools button, .top-actions button, .ctl select { min-height: 44px; }
-  .op-shot { background-position: 72% center; }
+  .op-shot { background-position: center; }
   .stat-top img { width: 14px; height: 14px; }
   .stat-val { font-size: 15px; gap: 2px; }
   .stat-val small, .stat-band { display: none; }

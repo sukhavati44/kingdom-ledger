@@ -99,7 +99,54 @@
   "stat_stability": "icons/stat_stability.svg",
   "stat_treasury": "icons/stat_treasury.svg"
  },
- "opening": null,
+ "opening": {
+  "shots": [
+   {
+    "img": "opening/01.webp",
+    "dur": 7,
+    "caption": "바다 너머에서 은과 향신료를 실은 배들이 돌아온다. 은은 먼 시장에서 비단과 바뀐다.",
+    "sfx": "sail"
+   },
+   {
+    "img": "opening/02.webp",
+    "dur": 7,
+    "caption": "이웃 왕국들도 같은 바다와 땅을 노린다. 국경 너머로 북소리가 들린다.",
+    "sfx": "drum"
+   },
+   {
+    "img": "opening/03.webp",
+    "dur": 7,
+    "caption": "전쟁은 길어지고, 평화가 와도 급료는 든다. 그 비용은 누가 내는가?",
+    "sfx": "battle"
+   },
+   {
+    "img": "opening/04.webp",
+    "dur": 7,
+    "caption": "왕실 장부의 빈칸이 늘어난다. 이자는 쌓이고, 빚은 다음 왕에게 넘겨진다.",
+    "sfx": "coins"
+   },
+   {
+    "img": "opening/05.webp",
+    "dur": 7,
+    "caption": "농민은 세금을, 상인은 관세를, 귀족은 특권을 이야기한다.",
+    "sfx": "crowd"
+   },
+   {
+    "img": "opening/06.webp",
+    "dur": 7,
+    "caption": "그리고 오늘, 새 국왕이 왕좌에 오른다.",
+    "sfx": "fanfare"
+   },
+   {
+    "img": "opening/07.webp",
+    "dur": 6,
+    "caption": "강한 나라를 세울 것인가. 그 값은 누가 치르는가.",
+    "sfx": "bell"
+   }
+  ],
+  "narration": null,
+  "music": null
+ },
  "audio": {},
  "credits": [
   {
@@ -129,8 +176,13 @@
   },
   {
    "file": "scenes/map_trade.webp",
-   "source": "Natural Earth(Public Domain)·NOAA ETOPO(CC0) 기반 Equal Earth 지형·교역로 및 기존 수업용 2D 범선 도상 동판화·수채 가공",
+   "source": "Natural Earth(Public Domain)·NOAA ETOPO(CC0) 기반 Equal Earth 지형·교역로(파나마 지협 육상 환적·마닐라–중국 중개 연결·기호 범례 포함) 및 기존 수업용 2D 범선·정크·노새·은괴·비단·도자기 도상 동판화·수채 가공",
    "license": "Public Domain / CC0 및 수업용 내부 에셋 활용"
+  },
+  {
+   "file": "opening/01.webp ~ opening/07.webp",
+   "source": "자체 제작 동판화·수채 오프닝 일러스트 및 기존 수업용 2D 소품·병사·지형 도상(범선·상자·은괴·비단·도자기·저울·모리온·흉갑·언덕) 변형 결합",
+   "license": "수업용 자체 제작 및 내부 에셋 활용"
   },
   {
    "file": "scenes/port.webp, scenes/camp.webp, scenes/village.webp, scenes/bank.webp, scenes/workshop.webp, scenes/salon.webp, scenes/throne.webp",
