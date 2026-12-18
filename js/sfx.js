@@ -1,6 +1,6 @@
 // 효과음: WebAudio 합성(파일 없음). manifest.audio.sfx_<id> 파일이 있으면 그것을 우선 재생
 let ctx = null, on = true, files = {};
-export function setSfx(enabled, fileMap = {}) { on = enabled; files = fileMap; }
+export function setSfx(enabled, fileMap) { on = enabled; if (fileMap) files = fileMap; } // 파일 목록 없이 부르면(소리 켬/끔) 기존 목록 유지
 export const sfxOn = () => on;
 function ac() { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); } if (ctx.state === 'suspended') ctx.resume(); return ctx; }
 function tone(freq, t0, dur, type = 'sine', vol = .2, slide = 0) {

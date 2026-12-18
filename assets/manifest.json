@@ -145,9 +145,23 @@
    }
   ],
   "narration": null,
-  "music": null
+  "music": "audio/opening_ambient.mp3"
  },
- "audio": {},
+ "audio": {
+  "sfx_alarm": "audio/sfx_alarm.mp3",
+  "sfx_battle": "audio/sfx_battle.mp3",
+  "sfx_bell": "audio/sfx_bell.mp3",
+  "sfx_click": "audio/sfx_click.mp3",
+  "sfx_coin": "audio/sfx_coin.mp3",
+  "sfx_coins": "audio/sfx_coins.mp3",
+  "sfx_crowd": "audio/sfx_crowd.mp3",
+  "sfx_drum": "audio/sfx_drum.mp3",
+  "sfx_fail": "audio/sfx_fail.mp3",
+  "sfx_fanfare": "audio/sfx_fanfare.mp3",
+  "sfx_hammer": "audio/sfx_hammer.mp3",
+  "sfx_paper": "audio/sfx_paper.mp3",
+  "sfx_sail": "audio/sfx_sail.mp3"
+ },
  "credits": [
   {
    "file": "portraits/*.webp, icons/*.svg",
