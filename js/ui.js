@@ -322,7 +322,7 @@ function panelDiplo() {
 }
 function campRow(r) {
   const why = E.canCampaign(SC, st, r.id), on = st.campaign === r.id, o = E.campaignOdds(SC, st, r.id), bp = PROV[E.borderOf(r.id)]?.name || '';
-  return `<div class="camp"><button class="btn ${on ? 'gold' : 'war'}" data-camp="${r.id}" ${why && !on ? 'aria-disabled="true"' : ''}>${on ? '출정 취소' : '⚔ 출정'}</button><small>${on ? `연말에 ${esc(bp)}에서 진군 · ` : `${esc(bp)}에서 출발 · `}우리 공격 <b>${o.mine}</b> 대 상대 수비 <b>${o.theirs}</b> · 전비 ${E.R(SC).warCost}${why && !on ? `<br><span class="why">${esc(why)}</span>` : ''}</small></div>`;
+  return `<div class="camp"><button class="btn ${on ? 'gold' : 'war'}" data-camp="${r.id}" ${why && !on ? 'aria-disabled="true"' : ''}>${on ? '출정 취소' : '⚔ 출정'}</button><small>${on ? `연말에 ${esc(bp)}에서 진군 · ` : `${esc(bp)}에서 출발 · `}우리 공격 <b>${o.mine}</b> 대 상대 수비 <b>${o.theirs}</b> · 전비 ${E.R(SC).warCost}<br>지금 예상 전력이다. 연말 훈련·상대 증강·운에 따라 달라진다. 국경을 넘는 연대는 강한 순으로 ${E.R(SC).campaignMaxUnits}개까지, 나머지는 전국 군사력으로 보탠다. 한 해에 전쟁은 한 번만 계산한다.${why && !on ? `<br><span class="why">${esc(why)}</span>` : ''}</small></div>`;
 }
 function refreshPanel() {
   const tp = $('#tp'); if (!tp) return;
@@ -378,7 +378,6 @@ function dropOnRival(uid, rv) {
 }
 function campaignChanged(rv) {
   const on = st.campaign === rv;
-  journal(on ? `${rivalName(rv)} 출정 결정` : `${rivalName(rv)} 출정 취소`);
   sfx(on ? 'drum' : 'click'); toast(on ? `${rivalName(rv)} 출정! 연말 정산 때 ${PROV[E.borderOf(rv)].name}에서 진군한다` : '출정을 거두었다');
   renderTop(); refreshMap(); refreshPanel(); save();
 }
@@ -483,7 +482,10 @@ function viewSettle() {
   if (f.interest) items.push({ s: 'paper', html: `국채 이자 <b class="down">−${f.interest}</b> <small>(이율 ${((f.rate || 0) * 100).toFixed(1)}%)</small>` });
   const sp = f.spent || {}; if (sp.welfare || sp.court || sp.repay) items.push({ s: 'coin', html: `예산 집행: ${[sp.welfare ? `구휼 ${sp.welfare}` : '', sp.court ? `궁정 ${sp.court}` : '', sp.repay ? `상환 ${sp.repay}` : ''].filter(Boolean).join(' · ')}` });
   for (const n of r.notes || []) {
-    if (n.kind === 'war') { markers.push({ prov: n.prov, sprite: 'swords', label: n.won ? '승전' : '패전' }); if (n.offense) items.push({ s: 'battle', cls: 'alert', html: `<b>출정!</b> 우리 군대가 ${esc(PROV[n.prov]?.name || '')}에서 ${esc(ro(rivalName(n.rival)))} 쳐들어갔다. ${n.won ? `이겼다. 배상금 ${n.indemnity}만 냥을 받았지만 전비가 들었고, 다른 나라들도 우리를 경계하기 시작했다.` : '졌다. 연대를 잃고 경제와 민심이 크게 흔들렸다.'}` }); else items.push({ s: 'battle', cls: 'alert', html: `<b>전쟁!</b> ${esc(rivalName(n.rival))}의 군대가 ${esc(ro(PROV[n.prov]?.name || ''))} 쳐들어왔다. ${n.won ? '막아 냈지만 전비와 희생이 컸다.' : '패했다. 경제와 민심이 크게 흔들렸다.'}` }); }
+    if (n.kind === 'war') { markers.push({ prov: n.prov, sprite: 'swords', label: n.won ? '승전' : '패전' }); const R_ = E.R(SC), borrow = n.borrowed ? ` 전비가 모자라 국채가 ${n.borrowed}만 냥 늘었다.` : '';
+      if (n.offense) items.push({ s: 'battle', cls: 'alert', html: `<b>출정! · ${n.won ? '승전' : '패전'}</b> 우리 군대가 ${esc(PROV[n.prov]?.name || '')}에서 ${esc(ro(rivalName(n.rival)))} 쳐들어갔다. ${n.won
+        ? `전비 −${n.cost}만 냥 · 배상금 +${n.indemnity}만 냥 (차액 ${n.indemnity - n.cost >= 0 ? '+' : '−'}${Math.abs(n.indemnity - n.cost)}만 냥) · 주민생활 −4 · 상대국과 다음 ${R_.armisticeTurns}턴 휴전. 다른 나라들은 우리를 더 경계한다(관계 각각 −6).`
+        : `전비 −${n.cost}만 냥 · 연대 1개 손실 · 경제력 −6 · 정치 안정 −10 · 주민생활 −9 · 상대국과 다음 ${R_.armisticeTurns}턴 휴전.`}${borrow}` }); else items.push({ s: 'battle', cls: 'alert', html: `<b>전쟁!</b> ${esc(rivalName(n.rival))}의 군대가 ${esc(ro(PROV[n.prov]?.name || ''))} 쳐들어왔다. ${n.won ? '막아 냈지만 전비와 희생이 컸다.' : '패했다. 경제와 민심이 크게 흔들렸다.'} 전비 −${n.cost ?? R_.warCost}만 냥.${borrow}` }); }
     if (n.kind === 'campaignOff') items.push({ s: 'fail', cls: 'alert', html: `${esc(rivalName(n.rival))} 출정이 무산됐다: ${esc(n.why)}` });
     if (n.kind === 'incident') { const prov = n.prov || INC_PROV[n.anim] || 'capital'; markers.push({ prov, sprite: ANIM_SPRITE[n.anim] || 'scroll', label: n.label }); items.push({ s: 'alarm', cls: 'alert', html: `<b>돌발 · ${esc(n.label)}</b> ${linkTerms(n.text || '')}` }); }
     if (n.kind === 'deficit') items.push({ s: 'alarm', cls: 'alert', html: `국고가 바닥나 <b>${n.amount}만 냥</b>을 비싼 이자로 급히 빌렸다. 신용 하락.` });
@@ -548,6 +550,7 @@ function showEnding() {
     <div class="ctrl"><span class="kicker k-sim">가상 시뮬레이션 결말</span><h1>${esc(end.title)}</h1><p>${linkTerms(end.text)}</p>${end.history ? `<div class="histcard"><span class="kicker k-real">실제 역사와 비교</span><p>${linkTerms(end.history)}</p></div>` : ''}</div></div>
     <div class="panel wide"><h2>왕국 평가 — 하나의 점수로 매기지 않는다</h2><div class="eval">${evalCards}</div>
     <h3>국가 제도</h3><p>${Object.entries(SC.institutions || {}).map(([k, i]) => `${esc(i.label)}: ${esc(i.levels?.[st.inst[k]] ?? st.inst[k])}`).join(' · ')}</p>
+    <p><b>전쟁:</b> ${esc(warSummary())}</p>
     <h3>나의 통치 연대기</h3><ol class="timeline">${st.log.map(l => `<li>${l.turn + 1}턴 「${esc(l.title)}」 — ${esc(l.label)}</li>`).join('')}</ol>
     ${others.length ? `<p class="hint">다른 길로 갔다면 만날 수 있었던 결말: ${others.join(' · ')}</p>` : ''}
     ${(SC.achievements || []).length ? `<h3>이번 판 업적 ${(st.achievements || []).length}개 · 이 기기에서 모은 업적 ${trophies().length}/${SC.achievements.length}</h3>${(() => { const lk = SC.achievements.filter(a => !trophies().includes(a.id) && !(st.achievements || []).includes(a.id)); const h = lk[Math.floor(Math.random() * lk.length)]; return h ? `<p class="goal"><b>다음 판 도전</b> ${esc(h.hint || h.desc || '')}</p>` : ''; })()}<div class="achgrid">${SC.achievements.map(a => { const now = (st.achievements || []).includes(a.id), ever = trophies().includes(a.id); return `<div class="achcard ${now ? 'now' : ever ? 'ever' : 'locked'}">${spriteHTML(AS, a.icon || 'scroll', 36)}<div><b>${ever || now ? esc(a.title) : '???'}</b><small>${ever || now ? esc(a.desc || '') : '아직 얻지 못한 업적'}</small>${now && a.history ? `<small class="ahist">실제 역사: ${esc(a.history)}</small>` : ''}</div></div>`; }).join('')}</div>` : ''}</div>
@@ -564,13 +567,17 @@ function showEnding() {
   $('#again').onclick = () => { if (confirm('지금 왕국의 기록을 지우고 새로 시작할까요? (보고서는 먼저 복사·저장하세요)')) { st = E.newGame(SC); save(); playOpening(startTurn); } };
   $('#home').onclick = showTitle;
 }
+function warSummary() {
+  const off = st.offensives || 0, win = st.conquests || 0;
+  return `전체 전쟁 ${st.wars}회 · 방어전 ${st.wars - off}회 · 출정 ${off}회${off ? `(출정에서 ${win}승 ${off - win}패)` : ''}`;
+}
 function reportText(end) {
   const fq = SC.finalQuestion || {}, L = [];
   L.push('왕관의 무게 — 최종 경영 보고서', `작성 시각: ${new Date().toLocaleString('ko-KR')}`, '※ 루메르는 가상 왕국이며 수치는 교육용 모형이다.', '');
   L.push(`[결말] ${end.title}`, end.text, '', '[지표별 평가]');
   for (const [k, s] of Object.entries(SC.stats)) L.push(`- ${s.label}: ${st.stats[k]}${(k === 'treasury' || k === 'debt') ? (s.unit || '') : ''} (${E.band(SC, k, st.stats[k])})`);
   L.push('', '[국가 제도]'); for (const [k, i] of Object.entries(SC.institutions || {})) L.push(`- ${i.label}: ${i.levels?.[st.inst[k]] ?? st.inst[k]}`);
-  L.push('', '[군대·시설·교역]', `- 연대 ${st.units.length}개 (상비군 ${st.units.filter(u => u.type === 'regular').length}), 배 ${st.ships}척, 치른 전쟁 ${st.wars}회 (그중 출정 ${st.offensives || 0}회·승리 ${st.conquests || 0}회)`);
+  L.push('', '[군대·시설·교역]', `- 연대 ${st.units.length}개 (상비군 ${st.units.filter(u => u.type === 'regular').length}), 배 ${st.ships}척, ${warSummary()}`);
   for (const [p, v] of Object.entries(st.prov)) if (v.b.length) L.push(`- ${PROV[p].name}: ${v.b.map(b => SC.buildings.find(x => x.id === b)?.label || b).join(', ')}`);
   L.push('', '[주변국]'); for (const r of st.rivals) L.push(`- ${r.name}: 군사력 ${r.military}, 경제력 ${r.economy}, 관계 ${r.relation}`);
   if ((st.achievements || []).length) L.push('', '[업적] ' + st.achievements.map(id => SC.achievements?.find(a => a.id === id)?.title || id).join(', '));

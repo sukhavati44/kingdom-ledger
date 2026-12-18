@@ -11,7 +11,7 @@ export const DEFAULT_RULES = {
   bondBase: 60, bondPerCredit: 2, bondPerLevel: 60, bondCreditHitPer100: 2, repayCreditPer100: 2,
   welfarePer10: 1, courtPer15: 1, shipCost: 25, incidentMax: 1, economyTaxDivisor: 50,
   // 출정(공격 전쟁): 공격력 = 출발 국경 연대 + 전국 군사력 일부, 상대 수비 = 상대 군사력 일부
-  campaignMilShare: 0.25, campaignDefense: 0.8, indemnityPerEconomy: 0.6, armisticeTurns: 3,
+  campaignMilShare: 0.25, campaignDefense: 0.9, campaignMaxUnits: 3, indemnityPerEconomy: 0.6, armisticeTurns: 3,
 };
 export const BORDERS = { eastmarch: 'r1', port: 'r2', northmarch: 'r3' }; // 국경 지방 → 마주한 주변국
 export const PROVINCES = ['capital', 'port', 'granary', 'textile', 'eastmarch', 'northmarch'];
@@ -261,9 +261,11 @@ export function canCampaign(sc, st, rivalId) {
 }
 export function campaignOdds(sc, st, rivalId) { // 화면 표시용: 난수 없는 기대 전력
   const r = st.rivals.find(x => x.id === rivalId), prov = borderOf(rivalId), rules = R(sc);
-  const mine = st.units.filter(u => u.loc === prov).reduce((a, u) => a + u.power, 0) + st.stats.military * rules.campaignMilShare;
+  const mine = attackers(sc, st, prov).reduce((a, u) => a + u.power, 0) + st.stats.military * rules.campaignMilShare;
   return { mine: Math.round(mine), theirs: Math.round((r?.military || 0) * rules.campaignDefense) };
 }
+// 보급 한계: 국경을 넘어 직접 싸우는 연대는 강한 순으로 campaignMaxUnits개까지. 나머지는 전국 군사력으로만 보탠다
+export const attackers = (sc, st, prov) => st.units.filter(u => u.loc === prov).sort((a, b) => b.power - a.power).slice(0, R(sc).campaignMaxUnits);
 export function campaign(sc, st, rivalId) {
   if (st.campaign === rivalId) { st.campaign = null; return null; } // 다시 누르면 취소
   const why = canCampaign(sc, st, rivalId); if (why) return why;
@@ -352,6 +354,11 @@ export function preview(sc, st, choices = []) {
   return { rev: f.rev, upkeep: f.upkeep, rate: f.rate, interest: f.interest, spend, borrowed: f.borrowed, net: f.rev.total - f.upkeep - f.interest, endTreasury: c.stats.treasury, before };
 }
 
+// 전비: 국고에서 내고 모자라면 급히 빌린다(배상금 받기 전). 빌린 액수를 돌려준다
+function payWar(s, rules, fin) {
+  s.treasury -= rules.warCost; if (s.treasury >= 0) return 0;
+  const b = Math.round(-s.treasury * rules.emergencyBorrowPremium); s.debt += b; s.treasury = 0; fin.borrowed += b; return b;
+}
 // 턴 마감: 예산 집행 → 세입·지출·이자 → 교역 위험 → 주변국 → 전쟁 → 돌발 사건 → 지연 효과 → clamp
 export function endTurn(sc, st, notes = []) {
   const rules = R(sc), rand = rng(st.rngState), s = st.stats, I = st.inst;
@@ -408,11 +415,10 @@ export function endTurn(sc, st, notes = []) {
   // 출정 (이번 해 선언했고 아직 조건이 맞으면)
   const cId = st.campaign; st.campaign = null;
   const cWhy = cId && canCampaign(sc, st, cId);
-  if (cWhy) notes.push({ kind: 'campaignOff', rival: cId, why: cWhy }); // 탈영·화친 등으로 조건이 깨지면 출정은 무산
+  if (cWhy) { notes.push({ kind: 'campaignOff', rival: cId, why: cWhy }); st.log.push({ turn: st.turnIdx, event: 'campaign', title: '출정', label: `출정 무산 — ${cWhy}` }); } // 탈영·화친 등으로 조건이 깨지면 출정은 무산
   if (cId && !cWhy) {
     const rv = st.rivals.find(r => r.id === cId), prov = borderOf(cId);
-    s.treasury -= rules.warCost;
-    if (s.treasury < 0) { const b = Math.round(-s.treasury * rules.emergencyBorrowPremium); s.debt += b; s.treasury = 0; fin.borrowed += b; }
+    const warBorrow = payWar(s, rules, fin);
     const o = campaignOdds(sc, st, cId), won = o.mine + rand() * 12 >= o.theirs + rand() * 12;
     let indemnity = 0;
     if (won) {
@@ -422,19 +428,19 @@ export function endTurn(sc, st, notes = []) {
       st.conquests = (st.conquests || 0) + 1;
     } else {
       s.economy -= 6; s.stability -= 10; s.livelihood -= 5; rv.relation -= 10; setFlags(st, { set: ['warLost'] });
-      const here = st.units.filter(u => u.loc === prov); if (here.length) st.units = st.units.filter(u => u !== here[0]);
+      const lostU = attackers(sc, st, prov)[0]; if (lostU) st.units = st.units.filter(u => u !== lostU);
     }
     s.livelihood -= 4; st.wars += 1; st.offensives = (st.offensives || 0) + 1; st.flags.push('atWar');
     if (st.wars >= 2) setFlags(st, { set: ['longWar'] });
     st.peace[cId] = st.turnIdx + rules.armisticeTurns; // 휴전
-    notes.push({ kind: 'war', offense: true, rival: cId, prov, won, indemnity });
+    notes.push({ kind: 'war', offense: true, rival: cId, prov, won, indemnity, cost: rules.warCost, borrowed: warBorrow, others: st.rivals.length - 1 });
+    st.log.push({ turn: st.turnIdx, event: 'campaign', title: '출정', label: `${rv.name} 출정 — ${won ? '승전' : '패전'}` });
   }
   // 전쟁 (한 턴 1건, 출정한 해에는 없음)
   const th = !notes.some(n => n.offense) && threats(sc, st).filter(t => t.level === 3).sort((a, b) => b.threat - a.threat)[0];
   if (th) {
     const war = st.rivals.find(r => r.id === th.id);
-    s.treasury -= rules.warCost;
-    if (s.treasury < 0) { const b = Math.round(-s.treasury * rules.emergencyBorrowPremium); s.debt += b; s.treasury = 0; fin.borrowed += b; }
+    const warBorrow = payWar(s, rules, fin);
     const mine = th.defense + s.treasury / 20 + rand() * 10, theirs = war.military + rand() * 10, won = mine >= theirs;
     if (won) { s.economy += 4; s.stability += 4; war.military -= 10; war.relation += 10; }
     else {
@@ -445,7 +451,8 @@ export function endTurn(sc, st, notes = []) {
     s.livelihood -= 4; st.wars += 1; st.flags.push('atWar');
     if (st.wars >= 2) setFlags(st, { set: ['longWar'] });
     st.peace[war.id] = st.turnIdx + 2;
-    notes.push({ kind: 'war', rival: war.id, prov: th.prov, won });
+    notes.push({ kind: 'war', rival: war.id, prov: th.prov, won, cost: rules.warCost, borrowed: warBorrow });
+    st.log.push({ turn: st.turnIdx, event: 'war', title: '방어전', label: `${war.name}의 침공 — ${won ? '막아 냄' : '패전'}` });
   }
   // 돌발 사건 (조건 충족 + 확률, 턴당 최대 incidentMax개, 같은 사건은 3턴 쿨다운)
   st.incidentCd ||= {};
