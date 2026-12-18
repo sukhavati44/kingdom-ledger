@@ -322,7 +322,7 @@ function panelDiplo() {
 }
 function campRow(r) {
   const why = E.canCampaign(SC, st, r.id), on = st.campaign === r.id, o = E.campaignOdds(SC, st, r.id), bp = PROV[E.borderOf(r.id)]?.name || '';
-  return `<div class="camp"><button class="btn ${on ? 'gold' : 'war'}" data-camp="${r.id}" ${why && !on ? 'aria-disabled="true"' : ''}>${on ? '출정 취소' : '⚔ 출정'}</button><small>${on ? `연말에 ${esc(bp)}에서 진군 · ` : `${esc(bp)}에서 출발 · `}우리 공격 <b>${o.mine}</b> 대 상대 수비 <b>${o.theirs}</b> · 전비 ${E.R(SC).warCost}<br>지금 예상 전력이다. 연말 훈련·상대 증강·운에 따라 달라진다. 국경을 넘는 연대는 강한 순으로 ${E.R(SC).campaignMaxUnits}개까지, 나머지는 전국 군사력으로 보탠다. 한 해에 전쟁은 한 번만 계산한다.${why && !on ? `<br><span class="why">${esc(why)}</span>` : ''}</small></div>`;
+  return `<div class="camp"><button class="btn ${on ? 'gold' : 'war'}" data-camp="${r.id}" ${why && !on ? 'aria-disabled="true"' : ''}>${on ? '출정 취소' : '⚔ 출정'}</button><small>${on ? `연말에 ${esc(bp)}에서 진군 · ` : `${esc(bp)}에서 출발 · `}우리 공격 <b>${o.mine}</b> 대 상대 수비 <b>${o.theirs}</b> · 전비 ${E.R(SC).warCost}<br>지금 예상 전력이다. 연말 훈련·상대 증강·운에 따라 달라진다. 국경을 넘는 연대는 강한 순으로 ${E.R(SC).campaignMaxUnits}개까지, 나머지는 전국 군사력으로 보탠다. 출정 중에도 다른 나라가 쳐들어올 수 있다.${why && !on ? `<br><span class="why">${esc(why)}</span>` : ''}</small></div>`;
 }
 function refreshPanel() {
   const tp = $('#tp'); if (!tp) return;

@@ -436,8 +436,8 @@ export function endTurn(sc, st, notes = []) {
     notes.push({ kind: 'war', offense: true, rival: cId, prov, won, indemnity, cost: rules.warCost, borrowed: warBorrow, others: st.rivals.length - 1 });
     st.log.push({ turn: st.turnIdx, event: 'campaign', title: '출정', label: `${rv.name} 출정 — ${won ? '승전' : '패전'}` });
   }
-  // 전쟁 (한 턴 1건, 출정한 해에는 없음)
-  const th = !notes.some(n => n.offense) && threats(sc, st).filter(t => t.level === 3).sort((a, b) => b.threat - a.threat)[0];
+  // 방어 전쟁 (한 턴 1건). 출정한 해에도 다른 나라는 쳐들어올 수 있다. 방금 친 나라는 휴전이라 빠진다
+  const th = threats(sc, st).filter(t => t.level === 3).sort((a, b) => b.threat - a.threat)[0];
   if (th) {
     const war = st.rivals.find(r => r.id === th.id);
     const warBorrow = payWar(s, rules, fin);
